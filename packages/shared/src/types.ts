@@ -156,7 +156,8 @@ export interface ListingDto {
 
 export interface OrderDto {
   id: string;
-  listing: { id: string; title: string; imageUrl: string | null };
+  /** id is null when the listing was deleted after the order. */
+  listing: { id: string | null; title: string; imageUrl: string | null };
   business: Pick<BusinessSummaryDto, 'id' | 'slug' | 'name' | 'phone' | 'address' | 'telegram'>;
   customer: { id: string; name: string | null; phone: string | null };
   quantity: number;

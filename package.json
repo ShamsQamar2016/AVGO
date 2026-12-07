@@ -2,7 +2,7 @@
   "name": "garago",
   "version": "0.1.0",
   "private": true,
-  "description": "Garago — avtoservislar, ehtiyot qismlar va ustalar uchun yagona platforma",
+  "description": "Garago \u2014 avtoservislar, ehtiyot qismlar va ustalar uchun yagona platforma",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -13,6 +13,7 @@
     "dev:mobile": "npm run start -w @garago/mobile",
     "db:migrate": "npm run db:migrate -w @garago/api",
     "db:seed": "npm run db:seed -w @garago/api",
+    "db:reindex": "npm run db:reindex -w @garago/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @garago/api && npm run build -w @garago/web"

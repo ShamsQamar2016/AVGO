@@ -1,0 +1,154 @@
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { otpRequestSchema, otpVerifySchema, telegramWebAppSchema, type AuthResponse } from '@garago/shared';
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import type { FastifyInstance } from 'fastify';
+import type { AppContext } from '../context';
+import { loginTokens, otpCodes, users } from '../db/schema';
+import type { UserRow } from '../lib/auth';
+import { AppError, badRequest, conflict, parse } from '../lib/errors';
+import { validateInitData } from '../services/telegram-auth';
+import { attachPhone, upsertTelegramUser } from '../services/users';
+
+const OTP_TTL_MS = 5 * 60_000;
+const OTP_RESEND_SEC = 60;
+const OTP_MAX_PER_HOUR = 5;
+const OTP_MAX_ATTEMPTS = 5;
+const LOGIN_TOKEN_TTL_MS = 10 * 60_000;
+
+export function authRoutes(app: FastifyInstance, ctx: AppContext) {
+  const { db, config, tokens, map } = ctx;
+
+  const hashCode = (phone: string, code: string) => createHmac('sha256', config.jwtSecret).update(`${phone}:${code}`).digest('hex');
+
+  async function issue(user: UserRow): Promise<AuthResponse> {
+    if (user.isBlocked) throw new AppError(403, 'BLOCKED', 'Account is blocked');
+    return { token: await tokens.sign(user.id), user: map.user(user) };
+  }
+
+  app.post('/auth/otp/request', { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (request) => {
+    const { phone } = parse(otpRequestSchema, request.body);
+    const now = Date.now();
+    const recent = await db
+      .select({ createdAt: otpCodes.createdAt })
+      .from(otpCodes)
+      .where(and(eq(otpCodes.phone, phone), gt(otpCodes.createdAt, new Date(now - 3600_000))))
+      .orderBy(desc(otpCodes.createdAt));
+    const last = recent[0]?.createdAt.getTime();
+    if (last && now - last < OTP_RESEND_SEC * 1000) {
+      const sec = Math.ceil((OTP_RESEND_SEC * 1000 - (now - last)) / 1000);
+      throw new AppError(429, 'OTP_TOO_SOON', 'Too soon', { sec });
+    }
+    if (recent.length >= OTP_MAX_PER_HOUR) throw new AppError(429, 'RATE_LIMITED', 'Too many codes');
+
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const [row] = await db
+      .insert(otpCodes)
+      .values({ phone, codeHash: hashCode(phone, code), expiresAt: new Date(now + OTP_TTL_MS) })
+      .returning({ id: otpCodes.id });
+    try {
+      await ctx.sms.send(phone, config.sms.template.replace('{code}', code));
+    } catch (err) {
+      request.log.error({ err }, 'OTP SMS failed');
+      await db.delete(otpCodes).where(eq(otpCodes.id, row!.id));
+      throw new AppError(502, 'SMS_FAILED', 'Could not send SMS');
+    }
+    return { ok: true as const, retryAfterSec: OTP_RESEND_SEC, ...(config.sms.devMode ? { devCode: code } : {}) };
+  });
+
+  app.post('/auth/otp/verify', { config: { rateLimit: { max: 20, timeWindow: '10 minutes' } } }, async (request) => {
+    const { phone, code, name } = parse(otpVerifySchema, request.body);
+    const [otp] = await db
+      .select()
+      .from(otpCodes)
+      .where(and(eq(otpCodes.phone, phone), isNull(otpCodes.consumedAt)))
+      .orderBy(desc(otpCodes.createdAt))
+      .limit(1);
+    if (!otp || otp.expiresAt.getTime() < Date.now() || otp.attempts >= OTP_MAX_ATTEMPTS) throw badRequest('OTP_INVALID');
+
+    const matches = timingSafeEqual(Buffer.from(otp.codeHash, 'hex'), Buffer.from(hashCode(phone, code), 'hex'));
+    if (!matches) {
+      await db
+        .update(otpCodes)
+        .set({ attempts: sql`${otpCodes.attempts} + 1` })
+        .where(eq(otpCodes.id, otp.id));
+      throw badRequest('OTP_INVALID');
+    }
+    const consumed = await db
+      .update(otpCodes)
+      .set({ consumedAt: new Date() })
+      .where(and(eq(otpCodes.id, otp.id), isNull(otpCodes.consumedAt)))
+      .returning({ id: otpCodes.id });
+    if (!consumed.length) throw badRequest('OTP_INVALID');
+
+    // A signed-in account without a phone (e.g. opened from Telegram) gets the phone attached.
+    const current = request.authUser;
+    let user: UserRow;
+    if (current && !current.phone && !current.isBlocked) {
+      const result = await attachPhone(db, current.id, phone, config.adminPhones);
+      if ('error' in result) throw conflict('PHONE_TAKEN', 'Phone is linked to another Telegram account');
+      user = result.user;
+    } else {
+      const isAdmin = config.adminPhones.includes(phone);
+      const [row] = await db
+        .insert(users)
+        .values({ phone, name: name ?? null, lang: request.lang, isAdmin })
+        .onConflictDoUpdate({
+          target: users.phone,
+          set: { name: sql`coalesce(${users.name}, excluded.name)`, ...(isAdmin ? { isAdmin: true } : {}) },
+        })
+        .returning();
+      user = row!;
+    }
+    if (name && !user.name) {
+      const [row] = await db.update(users).set({ name }).where(eq(users.id, user.id)).returning();
+      user = row!;
+    }
+    return issue(user);
+  });
+
+  app.post('/auth/telegram/webapp', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request) => {
+    const { initData } = parse(telegramWebAppSchema, request.body);
+    if (!config.telegram.token) throw new AppError(400, 'TELEGRAM_DISABLED', 'Telegram is not configured');
+    const tg = validateInitData(initData, config.telegram.token);
+    if (!tg) throw new AppError(401, 'UNAUTHORIZED', 'Invalid Telegram init data');
+    return issue(await upsertTelegramUser(db, tg));
+  });
+
+  /** Website/app login through the bot: open the returned t.me link, confirm in Telegram, poll for the result. */
+  app.post('/auth/telegram/link', { config: { rateLimit: { max: 20, timeWindow: '10 minutes' } } }, async (request) => {
+    if (!config.telegram.token || !config.telegram.username) {
+      throw new AppError(400, 'TELEGRAM_DISABLED', 'Telegram is not configured');
+    }
+    const token = randomBytes(24).toString('base64url');
+    const expiresAt = new Date(Date.now() + LOGIN_TOKEN_TTL_MS);
+    // When signed in, the confirmation links Telegram to this account instead of logging in.
+    await db.insert(loginTokens).values({ token, userId: request.authUser?.id ?? null, expiresAt });
+    return {
+      token,
+      url: `https://t.me/${config.telegram.username}?start=login_${token}`,
+      expiresAt: expiresAt.toISOString(),
+    };
+  });
+
+  app.get('/auth/telegram/link/:token', async (request) => {
+    const token = String((request.params as { token?: string }).token ?? '');
+    const expired = { status: 'expired' as const };
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return expired;
+    const [row] = await db.select().from(loginTokens).where(eq(loginTokens.token, token));
+    if (!row) return expired;
+    if (row.status === 'pending') return row.expiresAt.getTime() < Date.now() ? expired : { status: 'pending' as const };
+    if (row.status !== 'confirmed' || !row.userId) return expired;
+
+    // Hand out the session exactly once.
+    const claimed = await db
+      .update(loginTokens)
+      .set({ status: 'used' })
+      .where(and(eq(loginTokens.token, token), eq(loginTokens.status, 'confirmed')))
+      .returning({ userId: loginTokens.userId });
+    const userId = claimed[0]?.userId;
+    if (!userId) return expired;
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (!user || user.isBlocked) return expired;
+    return { status: 'confirmed' as const, auth: await issue(user) };
+  });
+}

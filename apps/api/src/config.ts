@@ -1,0 +1,110 @@
+import { randomBytes } from 'node:crypto';
+import { normalizePhone } from '@garago/shared';
+
+function bool(value: string | undefined, fallback: boolean): boolean {
+  if (value === undefined || value === '') return fallback;
+  return ['1', 'true', 'yes', 'on'].includes(value.toLowerCase());
+}
+
+function int(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && value !== undefined && value !== '' ? n : fallback;
+}
+
+export interface Config {
+  env: 'development' | 'production' | 'test';
+  port: number;
+  host: string;
+  databaseUrl: string;
+  jwtSecret: string;
+  /** Public origin of the site, e.g. https://garago.uz — used in links sent by the bot. */
+  publicUrl: string;
+  /** Telegram Mini App URL (defaults to publicUrl). */
+  webAppUrl: string;
+  uploadDir: string;
+  /** URL prefix the uploaded files are served under. */
+  uploadsBaseUrl: string;
+  corsOrigins: string[] | true;
+  adminPhones: string[];
+  sms: {
+    provider: 'console' | 'eskiz';
+    /** Show OTP codes in API responses (never enable on a public production server). */
+    devMode: boolean;
+    eskizEmail: string;
+    eskizPassword: string;
+    eskizFrom: string;
+    /** SMS text with a {code} placeholder; with Eskiz it must match an approved template. */
+    template: string;
+  };
+  ai: {
+    /** True when an Anthropic API key (or another SDK credential, via AI_ENABLED=true) is configured. */
+    enabled: boolean;
+    apiKey: string;
+    model: string;
+    /** AI calls allowed per user per hour. */
+    hourlyLimit: number;
+  };
+  telegram: {
+    token: string;
+    username: string;
+    mode: 'polling' | 'webhook' | 'off';
+    webhookSecret: string;
+  };
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const nodeEnv = (env.NODE_ENV === 'production' || env.NODE_ENV === 'test' ? env.NODE_ENV : 'development') as Config['env'];
+  const publicUrl = (env.PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+
+  let jwtSecret = env.JWT_SECRET ?? '';
+  if (jwtSecret.length < 32) {
+    if (nodeEnv === 'production') {
+      throw new Error('JWT_SECRET must be set to at least 32 characters in production');
+    }
+    jwtSecret = randomBytes(32).toString('hex');
+    console.warn('[config] JWT_SECRET is not set; using a random secret (sessions reset on restart).');
+  }
+
+  const corsRaw = env.CORS_ORIGINS?.trim();
+  const corsOrigins = !corsRaw || corsRaw === '*' ? true : corsRaw.split(',').map((s) => s.trim()).filter(Boolean);
+
+  const telegramToken = env.TELEGRAM_BOT_TOKEN ?? '';
+  const telegramMode = (env.TELEGRAM_MODE as Config['telegram']['mode']) ?? (telegramToken ? 'polling' : 'off');
+
+  return {
+    env: nodeEnv,
+    port: int(env.PORT, 4000),
+    host: env.HOST ?? '0.0.0.0',
+    databaseUrl: env.DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago',
+    jwtSecret,
+    publicUrl,
+    webAppUrl: (env.WEBAPP_URL ?? publicUrl).replace(/\/$/, ''),
+    uploadDir: env.UPLOAD_DIR ?? './uploads',
+    uploadsBaseUrl: (env.UPLOADS_BASE_URL ?? '/uploads').replace(/\/$/, ''),
+    corsOrigins,
+    adminPhones: (env.ADMIN_PHONES ?? '')
+      .split(',')
+      .map((p) => normalizePhone(p))
+      .filter((p): p is string => !!p),
+    sms: {
+      provider: env.SMS_PROVIDER === 'eskiz' ? 'eskiz' : 'console',
+      devMode: bool(env.SMS_DEV_MODE, nodeEnv !== 'production'),
+      eskizEmail: env.ESKIZ_EMAIL ?? '',
+      eskizPassword: env.ESKIZ_PASSWORD ?? '',
+      eskizFrom: env.ESKIZ_FROM ?? '4546',
+      template: env.SMS_TEMPLATE || 'Garago: tasdiqlash kodi {code}. Kodni hech kimga bermang.',
+    },
+    ai: {
+      enabled: bool(env.AI_ENABLED, !!env.ANTHROPIC_API_KEY),
+      apiKey: env.ANTHROPIC_API_KEY ?? '',
+      model: env.AI_MODEL || 'claude-opus-5-5',
+      hourlyLimit: int(env.AI_HOURLY_LIMIT, 40),
+    },
+    telegram: {
+      token: telegramToken,
+      username: (env.TELEGRAM_BOT_USERNAME ?? '').replace(/^@/, ''),
+      mode: telegramToken ? telegramMode : 'off',
+      webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? '',
+    },
+  };
+}

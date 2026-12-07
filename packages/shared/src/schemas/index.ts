@@ -24,6 +24,14 @@ const optionalText = (max: number) =>
     .max(max)
     .optional()
     .transform((v) => (v ? v : undefined));
+/** For updates: "" or null clears the field (→ null), a missing key leaves it unchanged (→ undefined). */
+const clearableText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v ? v : null));
 const yearSchema = z.number().int().min(CAR_YEAR_MIN).max(CAR_YEAR_MAX);
 const money = z.number().int().min(0).max(10_000_000_000);
 
@@ -104,32 +112,48 @@ const businessFields = {
   district: optionalText(100),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  workingHours: workingHoursSchema.default(DEFAULT_WORKING_HOURS),
-  bays: z.number().int().min(1).max(50).default(1),
+  workingHours: workingHoursSchema,
+  bays: z.number().int().min(1).max(50),
   logoMediaId: idSchema.nullish(),
   photoMediaIds: z.array(idSchema).max(8).optional(),
 };
 
 export const businessCreateSchema = z
-  .object(businessFields)
+  .object({
+    ...businessFields,
+    workingHours: workingHoursSchema.default(DEFAULT_WORKING_HOURS),
+    bays: businessFields.bays.default(1),
+  })
   .refine((b) => b.sellsParts || b.providesServices, { message: 'Choose at least one activity', path: ['sellsParts'] });
 
-export const businessUpdateSchema = z.object(businessFields).partial();
+/** Partial update: missing keys stay unchanged; "" clears description/district. */
+export const businessUpdateSchema = z
+  .object({ ...businessFields, description: clearableText(2000), district: clearableText(100) })
+  .partial();
+
+const offeringFields = {
+  categorySlug: serviceCategorySchema,
+  name: trimmed(2, 100),
+  description: optionalText(500),
+  priceFrom: money.nullish(),
+  priceTo: money.nullish(),
+  durationMin: z.number().int().min(10).max(600),
+  isActive: z.boolean(),
+};
+
+const priceRangeOk = (o: { priceFrom?: number | null; priceTo?: number | null }) =>
+  o.priceFrom == null || o.priceTo == null || o.priceTo >= o.priceFrom;
 
 export const offeringSchema = z
   .object({
-    categorySlug: serviceCategorySchema,
-    name: trimmed(2, 100),
-    description: optionalText(500),
-    priceFrom: money.nullish(),
-    priceTo: money.nullish(),
-    durationMin: z.number().int().min(10).max(600).default(60),
-    isActive: z.boolean().default(true),
+    ...offeringFields,
+    durationMin: offeringFields.durationMin.default(60),
+    isActive: offeringFields.isActive.default(true),
   })
-  .refine((o) => o.priceFrom == null || o.priceTo == null || o.priceTo >= o.priceFrom, {
-    message: 'priceTo must be >= priceFrom',
-    path: ['priceTo'],
-  });
+  .refine(priceRangeOk, { message: 'priceTo must be >= priceFrom', path: ['priceTo'] });
+
+/** Partial update; the price range is checked against the merged values by the API. */
+export const offeringUpdateSchema = z.object({ ...offeringFields, description: clearableText(500) }).partial();
 
 export const businessQuerySchema = z.object({
   q: z.string().trim().max(200).optional(),
@@ -201,8 +225,8 @@ export const listingUpdateSchema = z
     condition: listingFields.condition,
     price: listingFields.price,
     isNegotiable: z.boolean(),
-    brand: optionalText(60),
-    oemNumber: optionalText(60),
+    brand: clearableText(60),
+    oemNumber: clearableText(60),
     stock: z.number().int().min(0).max(10_000),
     isUniversal: z.boolean(),
     compat: z.array(compatSchema).max(30),
@@ -338,6 +362,7 @@ export type VehicleInput = z.input<typeof vehicleSchema>;
 export type BusinessCreateInput = z.input<typeof businessCreateSchema>;
 export type BusinessUpdateInput = z.input<typeof businessUpdateSchema>;
 export type OfferingInput = z.input<typeof offeringSchema>;
+export type OfferingUpdateInput = z.input<typeof offeringUpdateSchema>;
 export type BusinessQuery = z.input<typeof businessQuerySchema>;
 export type BookingCreateInput = z.input<typeof bookingCreateSchema>;
 export type BookingStatusInput = z.input<typeof bookingStatusSchema>;

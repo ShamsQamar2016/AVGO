@@ -18,7 +18,10 @@ import {
   translate,
   weekdayOf,
   listingCreateSchema,
+  listingUpdateSchema,
   businessCreateSchema,
+  businessUpdateSchema,
+  offeringUpdateSchema,
   DEFAULT_WORKING_HOURS,
 } from '../index';
 
@@ -196,5 +199,18 @@ describe('schemas', () => {
     expect(ok.phone).toBe('+998901234567');
     expect(ok.bays).toBe(1);
     expect(businessCreateSchema.safeParse({ ...base, providesServices: true, phone: '123' }).success).toBe(false);
+  });
+
+  it('leaves out keys a partial update does not send', () => {
+    expect(businessUpdateSchema.parse({ name: 'Yangi nom' })).toEqual({ name: 'Yangi nom' });
+    expect(offeringUpdateSchema.parse({ priceFrom: 50000 })).toEqual({ priceFrom: 50000 });
+    expect(listingUpdateSchema.parse({ price: 1 })).toEqual({ price: 1 });
+  });
+
+  it('clears optional text with "" or null and keeps it when missing', () => {
+    expect(businessUpdateSchema.parse({ description: '', district: null })).toEqual({ description: null, district: null });
+    expect(businessUpdateSchema.parse({ description: '  Yangi  ' }).description).toBe('Yangi');
+    expect(listingUpdateSchema.parse({ brand: '' }).brand).toBeNull();
+    expect('brand' in listingUpdateSchema.parse({})).toBe(false);
   });
 });

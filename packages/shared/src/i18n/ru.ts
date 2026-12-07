@@ -202,6 +202,7 @@ export const ru: Dictionary = {
   'booking.status.no_show': 'Клиент не пришёл',
   'booking.cancelConfirm': 'Отменить запись?',
   'booking.noShow': 'Не пришёл',
+  'booking.anyService': 'Осмотр и консультация',
 
   'order.status.new': 'Новый',
   'order.status.confirmed': 'Подтверждён',
@@ -386,6 +387,10 @@ export const ru: Dictionary = {
   'bot.loginConfirmed': '✅ Вход подтверждён. Вернитесь в браузер или приложение.',
   'bot.loginExpired': 'Ссылка устарела. Попробуйте снова на сайте.',
   'bot.help': 'Чтобы пользоваться Garago, нажмите кнопку «Открыть Garago» ниже. Если есть вопросы — пишите сюда.',
+  'bot.loginConfirmQuestion': 'Подтвердить вход в Garago?\n\nЕсли вход начали не вы, нажмите «Отмена».',
+  'bot.loginConfirmButton': '✅ Подтвердить',
+  'bot.loginCancelButton': '❌ Отмена',
+  'bot.loginCancelled': 'Вход отменён.',
 
   'errors.VALIDATION': 'Данные введены неверно',
   'errors.UNAUTHORIZED': 'Войдите в систему',
@@ -410,4 +415,8 @@ export const ru: Dictionary = {
   'errors.OWN_BUSINESS': 'Нельзя заказать или записаться в собственный бизнес',
   'errors.BLOCKED': 'Ваш аккаунт заблокирован',
   'errors.INTERNAL': 'Ошибка сервера. Попробуйте позже.',
+  'errors.PHONE_TAKEN': 'Этот номер привязан к другому аккаунту Telegram',
+  'errors.SMS_FAILED': 'Не удалось отправить SMS. Попробуйте позже или войдите через Telegram.',
+  'errors.TELEGRAM_DISABLED': 'Вход через Telegram сейчас недоступен',
+  'errors.LIMIT_REACHED': 'Достигнут лимит',
 };

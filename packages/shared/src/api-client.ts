@@ -14,6 +14,7 @@ import type {
   ListingUpdateInput,
   OfferCreateInput,
   OfferingInput,
+  OfferingUpdateInput,
   OrderCreateInput,
   PartRequestCreateInput,
   ReviewCreateInput,
@@ -163,7 +164,7 @@ export function createApiClient(options: ApiClientOptions) {
       update: (input: { name?: string; lang?: Lang }) => patch<UserDto>('/me', input),
       vehicles: () => get<VehicleDto[]>('/me/vehicles'),
       addVehicle: (input: VehicleInput) => post<VehicleDto>('/me/vehicles', input),
-      updateVehicle: (id: string, input: VehicleInput) => patch<VehicleDto>(`/me/vehicles/${id}`, input),
+      updateVehicle: (id: string, input: Partial<VehicleInput>) => patch<VehicleDto>(`/me/vehicles/${id}`, input),
       deleteVehicle: (id: string) => del<void>(`/me/vehicles/${id}`),
       bookings: (query?: { page?: number }) => get<Paginated<BookingDto>>('/me/bookings', query),
       orders: (query?: { page?: number }) => get<Paginated<OrderDto>>('/me/orders', query),
@@ -181,7 +182,7 @@ export function createApiClient(options: ApiClientOptions) {
       stats: (id: string) => get<BusinessStatsDto>(`/businesses/${id}/stats`),
       slots: (id: string, date: string, offeringId?: string) => get<SlotDto[]>(`/businesses/${id}/slots`, { date, offeringId }),
       addOffering: (id: string, input: OfferingInput) => post<OfferingDto>(`/businesses/${id}/offerings`, input),
-      updateOffering: (id: string, offeringId: string, input: Partial<OfferingInput>) =>
+      updateOffering: (id: string, offeringId: string, input: OfferingUpdateInput) =>
         patch<OfferingDto>(`/businesses/${id}/offerings/${offeringId}`, input),
       deleteOffering: (id: string, offeringId: string) => del<void>(`/businesses/${id}/offerings/${offeringId}`),
       listings: (id: string, query?: { status?: string; page?: number }) => get<Paginated<ListingDto>>(`/businesses/${id}/listings`, query),

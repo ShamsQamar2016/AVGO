@@ -201,6 +201,7 @@ export const uz = {
   'booking.status.no_show': 'Mijoz kelmadi',
   'booking.cancelConfirm': 'Navbatni bekor qilasizmi?',
   'booking.noShow': 'Kelmadi',
+  'booking.anyService': "Ko'rik va maslahat",
 
   'order.status.new': 'Yangi',
   'order.status.confirmed': 'Tasdiqlandi',
@@ -385,6 +386,10 @@ export const uz = {
   'bot.loginConfirmed': '✅ Kirish tasdiqlandi. Brauzer yoki ilovaga qayting.',
   'bot.loginExpired': 'Havola eskirgan. Saytda qaytadan urinib ko\'ring.',
   'bot.help': "Garago bilan ishlash uchun pastdagi «Garago'ni ochish» tugmasini bosing. Savollar bo'lsa, shu yerga yozing.",
+  'bot.loginConfirmQuestion': "Garago'ga kirishni tasdiqlaysizmi?\n\nAgar kirishni o'zingiz boshlamagan bo'lsangiz, «Bekor qilish»ni bosing.",
+  'bot.loginConfirmButton': '✅ Tasdiqlash',
+  'bot.loginCancelButton': '❌ Bekor qilish',
+  'bot.loginCancelled': 'Kirish bekor qilindi.',
 
   'errors.VALIDATION': "Ma'lumotlar noto'g'ri kiritilgan",
   'errors.UNAUTHORIZED': 'Tizimga kiring',
@@ -409,6 +414,10 @@ export const uz = {
   'errors.OWN_BUSINESS': "O'z biznesingizga buyurtma yoki navbat berib bo'lmaydi",
   'errors.BLOCKED': 'Hisobingiz bloklangan',
   'errors.INTERNAL': 'Serverda xatolik. Birozdan keyin urinib ko\'ring.',
+  'errors.PHONE_TAKEN': 'Bu raqam boshqa Telegram hisobiga ulangan',
+  'errors.SMS_FAILED': "SMS yuborib bo'lmadi. Birozdan keyin urinib ko'ring yoki Telegram orqali kiring.",
+  'errors.TELEGRAM_DISABLED': 'Telegram orqali kirish hozircha ishlamayapti',
+  'errors.LIMIT_REACHED': 'Cheklovga yetdingiz',
 } as const;
 
 export type I18nKey = keyof typeof uz;

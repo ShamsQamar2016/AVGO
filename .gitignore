@@ -19,3 +19,5 @@ apps/mobile/dist/
 .DS_Store
 .vercel
 next-env.d.ts
+.test-uploads/
+apps/api/.test-uploads/
