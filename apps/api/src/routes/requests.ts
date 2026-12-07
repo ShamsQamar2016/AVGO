@@ -1,4 +1,14 @@
-import { carLabel, formatPhone, formatPrice, offerCreateSchema, offerStatusSchema, partRequestCreateSchema } from '@garago/shared';
+import {
+  carLabel,
+  findRegion,
+  formatPhone,
+  formatPrice,
+  localize,
+  offerCreateSchema,
+  offerStatusSchema,
+  partRequestCreateSchema,
+  type Lang,
+} from '@garago/shared';
 import { and, asc, count, eq, gt, inArray, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
@@ -55,12 +65,14 @@ export function requestRoutes(app: FastifyInstance, ctx: AppContext) {
         ),
       )
       .limit(MAX_NOTIFIED_SELLERS);
-    const car = carLabel(row!.makeSlug, row!.modelSlug, row!.year) || '—';
+    const car = carLabel(row!.makeSlug, row!.modelSlug, row!.year);
+    const region = findRegion(row!.regionSlug);
     notify.queue(
       sellers.map((s) => ({
         userId: s.ownerId,
         key: 'newRequest' as const,
-        params: () => ({ title: row!.title, car }),
+        // The car when given, otherwise the region, so the text never ends in an empty dash.
+        params: (lang: Lang) => ({ title: row!.title, details: car || (region ? localize(region.name, lang) : row!.regionSlug) }),
         path: `/requests/${row!.id}`,
         data: { requestId: row!.id },
       })),

@@ -1,0 +1,10 @@
+{
+  "name": "Garago",
+  "short_name": "Garago",
+  "description": "Avtoservis, ehtiyot qismlar va ustalar — bir joyda",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2347ef",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
