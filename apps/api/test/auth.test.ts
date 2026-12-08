@@ -352,3 +352,16 @@ describe('website login through the bot', () => {
     expect(row).toBeDefined();
   });
 });
+
+describe('CORS', () => {
+  it('lets browser clients on other origins send updates and deletes', async () => {
+    const res = await t.app.inject({
+      method: 'OPTIONS',
+      url: '/api/v1/me',
+      headers: { origin: 'http://localhost:8081', 'access-control-request-method': 'PATCH' },
+    });
+    expect(res.statusCode).toBe(204);
+    expect(res.headers['access-control-allow-methods']).toContain('PATCH');
+    expect(res.headers['access-control-allow-methods']).toContain('DELETE');
+  });
+});

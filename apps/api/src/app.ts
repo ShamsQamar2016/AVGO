@@ -77,7 +77,8 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   });
-  await app.register(cors, { origin: config.corsOrigins, maxAge: 86400 });
+  // @fastify/cors allows only GET/HEAD/POST by default; the API also updates with PATCH and deletes.
+  await app.register(cors, { origin: config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'], maxAge: 86400 });
   if (config.env !== 'test') {
     await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
   }
