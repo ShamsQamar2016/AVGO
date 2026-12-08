@@ -1,0 +1,18 @@
+# Built inside the images or not needed there.
+.git
+**/node_modules
+**/dist
+**/.next
+**/.expo
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/uploads
+**/.test-uploads
+# The mobile app is built with EAS; the images only need its manifest for npm ci.
+apps/mobile/*
+!apps/mobile/package.json
+# Secrets stay on the server.
+**/.env
+**/.env.*
+!**/.env.example

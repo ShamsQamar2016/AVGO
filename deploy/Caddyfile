@@ -1,0 +1,20 @@
+# One domain for everything: HTTPS certificates are issued automatically (Let's Encrypt).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API, uploaded photos and the Telegram webhook go to the API server.
+	@api path /api/* /uploads/* /telegram/*
+	handle @api {
+		reverse_proxy api:4000
+	}
+
+	# Everything else is the website (and the Telegram Mini App).
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# www.garago.uz -> garago.uz
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
