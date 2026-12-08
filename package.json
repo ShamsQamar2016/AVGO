@@ -2,6 +2,7 @@
   "name": "avgo",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "AVGO \u2014 avtoservislar, ehtiyot qismlar va ustalar uchun yagona platforma",
   "workspaces": [
     "packages/*",

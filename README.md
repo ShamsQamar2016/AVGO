@@ -210,3 +210,8 @@ eas submit -p android                            # do'konga yuborish
 ## Ishga tushirish rejasi
 
 Birgalikda bajariladigan qadamlar (GitHub, server, domen, kalitlar, do'konlar): [docs/ishga-tushirish.md](docs/ishga-tushirish.md).
+
+## Litsenziya
+
+Barcha huquqlar himoyalangan: [LICENSE](LICENSE). Repozitoriy ochiq bo'lgani koddan foydalanishga ruxsat
+bermaydi; nusxalash, o'zgartirish yoki ishga tushirish uchun egasining yozma ruxsati kerak.
