@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { otpRequestSchema, otpVerifySchema, telegramWebAppSchema, type AuthResponse } from '@avgo/shared';
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
 import { loginTokens, otpCodes, users } from '../db/schema';
@@ -9,10 +9,16 @@ import { AppError, badRequest, conflict, parse } from '../lib/errors';
 import { validateInitData } from '../services/telegram-auth';
 import { attachPhone, upsertTelegramUser } from '../services/users';
 
+const HOUR_MS = 3600_000;
+const DAY_MS = 24 * HOUR_MS;
 const OTP_TTL_MS = 5 * 60_000;
 const OTP_RESEND_SEC = 60;
 const OTP_MAX_PER_HOUR = 5;
+/** Codes one number can get in 24 hours: nobody can flood a stranger's phone with them. */
+const OTP_MAX_PER_DAY = 10;
 const OTP_MAX_ATTEMPTS = 5;
+/** Admins hear that the daily SMS limit was reached at most this often. */
+const SMS_LIMIT_ALERT_EVERY_MS = 12 * HOUR_MS;
 const LOGIN_TOKEN_TTL_MS = 10 * 60_000;
 
 export function authRoutes(app: FastifyInstance, ctx: AppContext) {
@@ -25,31 +31,55 @@ export function authRoutes(app: FastifyInstance, ctx: AppContext) {
     return { token: await tokens.sign(user.id), user: map.user(user) };
   }
 
+  let smsLimitAlertedAt = 0;
+
   app.post('/auth/otp/request', { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (request) => {
     const { phone } = parse(otpRequestSchema, request.body);
-    const now = Date.now();
-    const recent = await db
-      .select({ createdAt: otpCodes.createdAt })
-      .from(otpCodes)
-      .where(and(eq(otpCodes.phone, phone), gt(otpCodes.createdAt, new Date(now - 3600_000))))
-      .orderBy(desc(otpCodes.createdAt));
-    const last = recent[0]?.createdAt.getTime();
-    if (last && now - last < OTP_RESEND_SEC * 1000) {
-      const sec = Math.ceil((OTP_RESEND_SEC * 1000 - (now - last)) / 1000);
-      throw new AppError(429, 'OTP_TOO_SOON', 'Too soon', { sec });
-    }
-    if (recent.length >= OTP_MAX_PER_HOUR) throw new AppError(429, 'RATE_LIMITED', 'Too many codes');
-
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
-    const [row] = await db
-      .insert(otpCodes)
-      .values({ phone, codeHash: hashCode(phone, code), expiresAt: new Date(now + OTP_TTL_MS) })
-      .returning({ id: otpCodes.id });
+
+    const id = await db.transaction(async (tx) => {
+      // One code request at a time, so parallel requests cannot slip past the limits together.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('avgo:otp-request'))`);
+      const now = Date.now();
+      const recent = await tx
+        .select({ createdAt: otpCodes.createdAt })
+        .from(otpCodes)
+        .where(and(eq(otpCodes.phone, phone), gt(otpCodes.createdAt, new Date(now - DAY_MS))))
+        .orderBy(desc(otpCodes.createdAt));
+      const last = recent[0]?.createdAt.getTime();
+      if (last && now - last < OTP_RESEND_SEC * 1000) {
+        const sec = Math.ceil((OTP_RESEND_SEC * 1000 - (now - last)) / 1000);
+        throw new AppError(429, 'OTP_TOO_SOON', 'Too soon', { sec });
+      }
+      if (recent.length >= OTP_MAX_PER_DAY) throw new AppError(429, 'OTP_DAILY_LIMIT', 'Too many codes for this number today');
+      if (recent.filter((r) => now - r.createdAt.getTime() < HOUR_MS).length >= OTP_MAX_PER_HOUR) {
+        throw new AppError(429, 'RATE_LIMITED', 'Too many codes');
+      }
+
+      // The SMS budget for all numbers together: past it, sign-in goes on through Telegram.
+      const [sent] = await tx.select({ n: count() }).from(otpCodes).where(gt(otpCodes.createdAt, new Date(now - DAY_MS)));
+      const limit = config.sms.dailyLimit;
+      if (sent!.n >= limit) {
+        if (now - smsLimitAlertedAt >= SMS_LIMIT_ALERT_EVERY_MS) {
+          smsLimitAlertedAt = now;
+          request.log.error({ sent: sent!.n, limit }, 'Daily SMS limit reached: sign-in codes are not sent (SMS_DAILY_LIMIT)');
+          ctx.notify.queueAdminAlert('admin.smsLimitAlert', { limit, setting: 'SMS_DAILY_LIMIT (.env)' });
+        }
+        throw new AppError(503, 'SMS_LIMIT', 'Daily SMS limit reached');
+      }
+
+      const [row] = await tx
+        .insert(otpCodes)
+        .values({ phone, codeHash: hashCode(phone, code), expiresAt: new Date(now + OTP_TTL_MS) })
+        .returning({ id: otpCodes.id });
+      return row!.id;
+    });
+
     try {
       await ctx.sms.send(phone, config.sms.template.replace('{code}', code));
     } catch (err) {
       request.log.error({ err }, 'OTP SMS failed');
-      await db.delete(otpCodes).where(eq(otpCodes.id, row!.id));
+      await db.delete(otpCodes).where(eq(otpCodes.id, id));
       throw new AppError(502, 'SMS_FAILED', 'Could not send SMS');
     }
     return { ok: true as const, retryAfterSec: OTP_RESEND_SEC, ...(config.sms.devMode ? { devCode: code } : {}) };

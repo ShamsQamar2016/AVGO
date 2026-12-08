@@ -2,6 +2,7 @@ import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createDatabase } from './db';
 import { runMigrations } from './db/migrate';
+import { startHousekeeping } from './services/housekeeping';
 import { createTelegramBot } from './services/telegram';
 
 async function main() {
@@ -22,6 +23,7 @@ async function main() {
   }
 
   await app.listen({ port: config.port, host: config.host });
+  const stopHousekeeping = startHousekeeping(database.db, app.log);
   if (!ctx.ai.status().enabled) app.log.warn('AI is off: set ANTHROPIC_API_KEY to enable the AI features.');
   if (config.sms.devMode) app.log.warn('SMS dev mode: OTP codes are returned by the API. Turn off in production (SMS_DEV_MODE=false).');
 
@@ -31,6 +33,7 @@ async function main() {
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal}: shutting down`);
+    stopHousekeeping();
     await telegram?.stop().catch(() => undefined);
     await app.close();
     await ctx.notify.idle();

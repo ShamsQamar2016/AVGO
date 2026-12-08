@@ -1,5 +1,5 @@
-import { isLang, translate, type Lang, type TParams } from '@avgo/shared';
-import { inArray } from 'drizzle-orm';
+import { isLang, translate, type I18nKey, type Lang, type TParams } from '@avgo/shared';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Db } from '../db';
 import { notifications, users } from '../db/schema';
@@ -95,12 +95,42 @@ export class Notifier {
     }
   }
 
+  /** Sends an operational warning to the admins who use Telegram, each in their language. Never throws. */
+  async alertAdmins(key: I18nKey, params?: TParams): Promise<void> {
+    const telegram = this.telegram;
+    if (!telegram) return;
+    try {
+      const admins = await this.db
+        .select({ lang: users.lang, telegramId: users.telegramId })
+        .from(users)
+        .where(and(eq(users.isAdmin, true), eq(users.isBlocked, false), isNotNull(users.telegramId)));
+      await Promise.all(
+        admins.map((a) =>
+          telegram
+            .send(a.telegramId!, escapeHtml(translate(isLang(a.lang) ? a.lang : 'uz', key, params)))
+            .catch((err: unknown) => this.log.warn({ err }, 'Admin alert failed')),
+        ),
+      );
+    } catch (err) {
+      this.log.error({ err }, 'Admin alert failed');
+    }
+  }
+
   private readonly pending = new Set<Promise<void>>();
+
+  private track(work: Promise<void>): void {
+    const task: Promise<void> = work.finally(() => this.pending.delete(task));
+    this.pending.add(task);
+  }
 
   /** Fire-and-forget variant for request handlers. */
   queue(input: NotifyInput | NotifyInput[]): void {
-    const task: Promise<void> = this.send(input).finally(() => this.pending.delete(task));
-    this.pending.add(task);
+    this.track(this.send(input));
+  }
+
+  /** Fire-and-forget variant of `alertAdmins`. */
+  queueAdminAlert(key: I18nKey, params?: TParams): void {
+    this.track(this.alertAdmins(key, params));
   }
 
   /** Resolves once queued notifications are written (graceful shutdown, tests). */

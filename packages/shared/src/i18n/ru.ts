@@ -416,6 +416,8 @@ export const ru: Dictionary = {
   'errors.INTERNAL': 'Ошибка сервера. Попробуйте позже.',
   'errors.PHONE_TAKEN': 'Этот номер привязан к другому аккаунту Telegram',
   'errors.SMS_FAILED': 'Не удалось отправить SMS. Попробуйте позже или войдите через Telegram.',
+  'errors.OTP_DAILY_LIMIT': 'На этот номер сегодня отправлено слишком много кодов. Войдите через Telegram или попробуйте завтра.',
+  'errors.SMS_LIMIT': 'Вход по SMS временно недоступен. Войдите через Telegram или попробуйте позже.',
   'errors.TELEGRAM_DISABLED': 'Вход через Telegram сейчас недоступен',
   'errors.LIMIT_REACHED': 'Достигнут лимит',
   'home.example.1': 'Колодки на Cobalt',
@@ -425,6 +427,8 @@ export const ru: Dictionary = {
   'action.bookShort': 'Записаться',
   'admin.blockListing': 'Заблокировать объявление',
   'admin.unblockListing': 'Разблокировать',
+  'admin.smsLimitAlert':
+    '⚠️ Дневной лимит SMS-кодов ({limit} шт.) исчерпан: новые коды не отправляются, вход через Telegram работает. Если это не атака, а рост числа пользователей, увеличьте лимит: {setting}.',
   'offer.withdraw': 'Отозвать предложение',
   'biz.overview': 'Обзор',
   'biz.publicPage': 'Открыть страницу',

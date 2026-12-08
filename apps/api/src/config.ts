@@ -35,6 +35,8 @@ export interface Config {
     eskizFrom: string;
     /** SMS text with a {code} placeholder; with Eskiz it must match an approved template. */
     template: string;
+    /** Sign-in codes sent in any 24 hours, for all numbers together: caps the SMS bill if someone abuses the form. */
+    dailyLimit: number;
   };
   ai: {
     /** True when an Anthropic API key (or another SDK credential, via AI_ENABLED=true) is configured. */
@@ -99,6 +101,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       eskizPassword: env.ESKIZ_PASSWORD ?? '',
       eskizFrom: env.ESKIZ_FROM ?? '4546',
       template: env.SMS_TEMPLATE || 'AVGO: tasdiqlash kodi {code}. Kodni hech kimga bermang.',
+      dailyLimit: Math.max(1, Math.floor(int(env.SMS_DAILY_LIMIT, 300))),
     },
     ai: {
       enabled: bool(env.AI_ENABLED, !!env.ANTHROPIC_API_KEY),

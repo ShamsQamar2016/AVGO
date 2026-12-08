@@ -70,7 +70,7 @@ const TEXT: Text = {
       items: [
         "Ma'lumotlar O'zbekiston hududidagi serverlarda saqlanadi.",
         "Ma'lumotlar hisobingiz bor ekan saqlanadi. Hisobni o'chirsangiz, ular darhol o'chiriladi, zaxira nusxalardan esa 30 kun ichida o'chib ketadi.",
-        "Tasdiqlash kodlari bir necha daqiqada eskiradi va ochiq holda saqlanmaydi.",
+        "Tasdiqlash kodlari bir necha daqiqada eskiradi va ochiq holda saqlanmaydi. Kod so'ralgan raqam va vaqt SMS cheklovlari uchun 2 kun saqlanadi, so'ng o'chiriladi.",
         "Texnik jurnallar cheklangan hajmda saqlanadi va avtomatik o'chirib boriladi.",
       ],
     },
@@ -158,7 +158,7 @@ const TEXT: Text = {
       items: [
         'Данные хранятся на серверах на территории Узбекистана.',
         'Данные хранятся, пока существует ваш аккаунт. Если вы удалите аккаунт, они удаляются сразу, а из резервных копий — в течение 30 дней.',
-        'Коды подтверждения устаревают за несколько минут и не хранятся в открытом виде.',
+        'Коды подтверждения устаревают за несколько минут и не хранятся в открытом виде. Номер и время запроса кода хранятся 2 дня для ограничения числа SMS, затем удаляются.',
         'Технические журналы хранятся в ограниченном объёме и удаляются автоматически.',
       ],
     },

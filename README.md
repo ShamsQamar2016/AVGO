@@ -115,6 +115,7 @@ kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy o
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM` | Eskiz.uz hisobi va jo'natuvchi raqami |
 | `SMS_TEMPLATE` | SMS matni; Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi shart |
 | `SMS_DEV_MODE` | `true` bo'lsa kod API javobida ko'rinadi — **ochiq serverda doim `false`** |
+| `SMS_DAILY_LIMIT` | Sutkada yuboriladigan SMS kodlar, hamma raqamlar uchun (standart 300). Tugasa, kirish Telegram orqali davom etadi, adminlarga Telegram'da xabar keladi |
 | `ANTHROPIC_API_KEY` | Claude kaliti; bo'lmasa AI o'chiq, qolgan hammasi ishlaydi |
 | `AI_MODEL` | Model (standart: `claude-opus-5-5`) |
 | `AI_HOURLY_LIMIT` | Bir foydalanuvchining soatiga AI so'rovlari (standart 40) |
@@ -144,6 +145,16 @@ kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy o
 Eskiz'da ro'yxatdan o'ting, shartnoma tuzing va SMS shablonini tasdiqlating. Shablon matni `SMS_TEMPLATE`
 bilan bir xil bo'lishi kerak (`{code}` o'rniga kod qo'yiladi). Tasdiqlanguncha foydalanuvchilar Telegram
 orqali kira oladi.
+
+Cheklovlar (SMS puli va begona raqamlarni kod bilan bosib tashlashdan himoya):
+
+- bitta raqamga: 60 soniyada 1 ta, soatiga 5 ta, sutkasiga 10 ta kod;
+- bitta IP manzildan: 10 daqiqada 10 ta so'rov;
+- hamma raqamlarga birga: sutkasiga `SMS_DAILY_LIMIT` ta (standart 300). Bu chegaraga yetilsa, adminlarga
+  Telegram'da xabar keladi; hujum bo'lmasa, limitni oshiring va `docker compose up -d` qiling.
+
+Bir vaqtda kelgan so'rovlar navbat bilan tekshiriladi. Kod so'rovlari (raqam va vaqt) 2 kundan keyin
+bazadan o'chiriladi.
 
 ## Sun'iy intellekt (Claude)
 

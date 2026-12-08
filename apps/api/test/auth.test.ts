@@ -1,6 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { count, eq, gt } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loginTokens, otpCodes, users, vehicles } from '../src/db/schema';
+import { purgeExpired } from '../src/services/housekeeping';
 import { createTelegramBot, type TelegramBot } from '../src/services/telegram';
 import { signInitData, validateInitData } from '../src/services/telegram-auth';
 import { client, createTestApp, createUser, nextPhone, type TestApp } from './helpers';
@@ -21,6 +22,16 @@ async function otpLogin(phone: string, opts: { name?: string; token?: string } =
   const req = await api('POST', '/auth/otp/request', { body: { phone } });
   expect(req.status).toBe(200);
   return api('POST', '/auth/otp/verify', { body: { phone, code: req.body.devCode, name: opts.name }, token: opts.token });
+}
+
+const HOUR = 3600_000;
+
+/** Code requests made earlier, `hoursAgo` each, as if their SMS had been sent. */
+async function pastCodes(phone: string, hoursAgo: number[]) {
+  const now = Date.now();
+  await t.database.db
+    .insert(otpCodes)
+    .values(hoursAgo.map((h) => ({ phone, codeHash: 'past', expiresAt: new Date(now - h * HOUR), createdAt: new Date(now - h * HOUR) })));
 }
 
 function initDataFor(user: Record<string, unknown>, authDate = Math.floor(Date.now() / 1000)) {
@@ -109,6 +120,100 @@ describe('OTP login', () => {
     }
     // No code was kept, so the user can retry at once.
     expect((await api('POST', '/auth/otp/request', { body: { phone } })).status).toBe(200);
+  });
+});
+
+describe('SMS limits', () => {
+  it('allows five codes an hour for one number', async () => {
+    const phone = nextPhone();
+    await pastCodes(phone, [0.1, 0.3, 0.5, 0.7, 0.9]);
+    const res = await api('POST', '/auth/otp/request', { body: { phone } });
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe('RATE_LIMITED');
+  });
+
+  it('allows ten codes a day for one number', async () => {
+    const phone = nextPhone();
+    await pastCodes(phone, [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // The tenth code of the day is sent, the eleventh is not.
+    expect((await api('POST', '/auth/otp/request', { body: { phone } })).status).toBe(200);
+    await t.database.db.delete(otpCodes).where(eq(otpCodes.phone, phone));
+    await pastCodes(phone, [1.5, 2, 3, 4, 5, 6, 7, 8, 9, 23.5]);
+    const res = await api('POST', '/auth/otp/request', { body: { phone } });
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe('OTP_DAILY_LIMIT');
+
+    // Codes older than a day no longer count.
+    await t.database.db.delete(otpCodes).where(eq(otpCodes.phone, phone));
+    await pastCodes(phone, [1.5, 2, 3, 4, 5, 6, 7, 8, 9, 24.5]);
+    expect((await api('POST', '/auth/otp/request', { body: { phone } })).status).toBe(200);
+  });
+
+  it('sends one code when the same number asks several times at once', async () => {
+    const phone = nextPhone();
+    // Open every pooled connection first, so the requests really run side by side.
+    await Promise.all(Array.from({ length: 4 }, () => t.database.pool.query('select pg_sleep(0.05)')));
+    const results = await Promise.all(Array.from({ length: 5 }, () => api('POST', '/auth/otp/request', { body: { phone } })));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(results.filter((r) => r.body.error?.code === 'OTP_TOO_SOON')).toHaveLength(4);
+    expect(t.sms.sent.filter((m) => m.phone === phone)).toHaveLength(1);
+  });
+
+  it('stops at the daily limit for all numbers and warns the admins once', async () => {
+    const adminTelegramId = 9_900_001;
+    await t.database.db.insert(users).values({ phone: nextPhone(), isAdmin: true, telegramId: adminTelegramId, lang: 'ru' });
+    const alerts: Array<{ chatId: number; html: string }> = [];
+    const limit = t.ctx.config.sms.dailyLimit;
+    const [sent] = await t.database.db
+      .select({ n: count() })
+      .from(otpCodes)
+      .where(gt(otpCodes.createdAt, new Date(Date.now() - 24 * HOUR)));
+    t.ctx.config.sms.dailyLimit = sent!.n + 1;
+    t.ctx.notify.telegram = {
+      send: async (chatId, html) => {
+        alerts.push({ chatId, html });
+      },
+    };
+    try {
+      expect((await api('POST', '/auth/otp/request', { body: { phone: nextPhone() } })).status).toBe(200);
+      const refused = nextPhone();
+      const res = await api('POST', '/auth/otp/request', { body: { phone: refused } });
+      expect(res.status).toBe(503);
+      expect(res.body.error.code).toBe('SMS_LIMIT');
+      expect(t.sms.sent.some((m) => m.phone === refused)).toBe(false);
+      // Sign-in through Telegram is not affected.
+      expect((await api('POST', '/auth/telegram/link')).status).toBe(200);
+
+      expect((await api('POST', '/auth/otp/request', { body: { phone: nextPhone() } })).status).toBe(503);
+      await t.ctx.notify.idle();
+      const mine = alerts.filter((a) => a.chatId === adminTelegramId);
+      expect(mine).toHaveLength(1);
+      expect(mine[0]!.html).toContain('SMS_DAILY_LIMIT');
+      expect(mine[0]!.html).toContain('лимит');
+    } finally {
+      t.ctx.config.sms.dailyLimit = limit;
+      t.ctx.notify.telegram = null;
+    }
+  });
+
+  it('forgets code requests after two days and stale sign-in links after one', async () => {
+    const phone = nextPhone();
+    await pastCodes(phone, [47, 49]);
+    const now = Date.now();
+    await t.database.db.insert(loginTokens).values([
+      { token: 'stale-link-for-housekeeping', expiresAt: new Date(now - 25 * HOUR) },
+      { token: 'recent-link-for-housekeeping', expiresAt: new Date(now - 23 * HOUR) },
+    ]);
+    const deleted = await purgeExpired(t.database.db, now);
+    expect(deleted.otpCodes).toBeGreaterThanOrEqual(1);
+    expect(deleted.loginTokens).toBeGreaterThanOrEqual(1);
+
+    const codes = await t.database.db.select({ createdAt: otpCodes.createdAt }).from(otpCodes).where(eq(otpCodes.phone, phone));
+    expect(codes).toHaveLength(1);
+    expect(now - codes[0]!.createdAt.getTime()).toBeLessThan(48 * HOUR);
+    const links = (await t.database.db.select({ token: loginTokens.token }).from(loginTokens)).map((r) => r.token);
+    expect(links).toContain('recent-link-for-housekeeping');
+    expect(links).not.toContain('stale-link-for-housekeeping');
   });
 });
 

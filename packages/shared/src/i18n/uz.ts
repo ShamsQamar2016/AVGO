@@ -415,6 +415,8 @@ export const uz = {
   'errors.INTERNAL': 'Serverda xatolik. Birozdan keyin urinib ko\'ring.',
   'errors.PHONE_TAKEN': 'Bu raqam boshqa Telegram hisobiga ulangan',
   'errors.SMS_FAILED': "SMS yuborib bo'lmadi. Birozdan keyin urinib ko'ring yoki Telegram orqali kiring.",
+  'errors.OTP_DAILY_LIMIT': "Bu raqamga bugun juda ko'p kod yuborildi. Telegram orqali kiring yoki ertaga urinib ko'ring.",
+  'errors.SMS_LIMIT': "SMS orqali kirish vaqtincha ishlamayapti. Telegram orqali kiring yoki keyinroq urinib ko'ring.",
   'errors.TELEGRAM_DISABLED': 'Telegram orqali kirish hozircha ishlamayapti',
   'errors.LIMIT_REACHED': 'Cheklovga yetdingiz',
   'home.example.1': 'Cobalt tormoz kolodkasi',
@@ -424,6 +426,8 @@ export const uz = {
   'action.bookShort': 'Yozilish',
   'admin.blockListing': 'E\'lonni bloklash',
   'admin.unblockListing': 'Blokdan chiqarish',
+  'admin.smsLimitAlert':
+    "⚠️ SMS kodlarning kunlik limiti ({limit} ta) tugadi: yangi kodlar yuborilmayapti, Telegram orqali kirish ishlayapti. Bu hujum emas, foydalanuvchilar ko'paygani bo'lsa, limitni oshiring: {setting}.",
   'offer.withdraw': 'Taklifni qaytarib olish',
   'biz.overview': 'Umumiy',
   'biz.publicPage': 'Sahifani ko\'rish',

@@ -64,7 +64,9 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - [ ] **Eskiz.uz (SMS)**: ro'yxatdan o'tish, shartnoma, jo'natuvchi nomi, SMS shablonini tasdiqlatish.
   Shablon matni `.env` dagi `SMS_TEMPLATE` bilan aynan bir xil bo'lishi kerak. Tayyor bo'lgach
   `SMS_PROVIDER=eskiz` qilamiz. Ungacha kirish Telegram orqali ishlaydi (kodlar faqat API logiga
-  yoziladi); `SMS_DEV_MODE` doim `false` qoladi.
+  yoziladi); `SMS_DEV_MODE` doim `false` qoladi. Sutkasiga ko'pi bilan `SMS_DAILY_LIMIT` ta SMS ketadi
+  (standart 300): Eskiz balansini shunga qarab to'ldiramiz, limitga yetilsa adminlarga Telegram'da
+  xabar keladi.
 - [ ] Kalitlarni serverdagi `.env` ga yozamiz (`nano /opt/avgo/.env`), keyin `cd /opt/avgo && docker compose up -d`.
   Qo'shimcha admin telefonlari ham shu yerda: `ADMIN_PHONES` ga vergul bilan.
 
