@@ -30,9 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await loadListing((await params).id);
   if (!listing) return {};
   const { lang } = await getServerApi();
+  const price = formatPrice(listing.price, lang);
+  const about = listing.description.trim();
   return {
     title: listing.title,
-    description: `${formatPrice(listing.price, lang)} — ${listing.description.slice(0, 150)}`,
+    description: about ? `${price} — ${about.length > 150 ? `${about.slice(0, 149)}…` : about}` : price,
     openGraph: { title: listing.title, images: listing.images[0] ? [listing.images[0].url] : [] },
   };
 }

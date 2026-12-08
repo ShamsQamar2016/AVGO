@@ -7,12 +7,14 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Providers } from '@/components/providers';
 import { TELEGRAM_BOOT_SCRIPT } from '@/lib/constants';
-import { getLang, hasLangCookie } from '@/lib/server';
+import { getLang, hasLangCookie, publicUrl } from '@/lib/server';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = createT(await getLang());
   return {
+    // Link previews (Telegram, social networks) need absolute image addresses: photos are stored as /uploads/….
+    metadataBase: new URL(publicUrl()),
     title: { default: `AVGO — ${t('app.tagline')}`, template: '%s · AVGO' },
     description: t('home.heroSubtitle'),
     applicationName: 'AVGO',

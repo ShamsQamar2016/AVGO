@@ -86,7 +86,7 @@ export function PartsFilters({ params }: { params: PartsParams }) {
         <Button type="submit" className="hidden sm:inline-flex">
           {t('action.search')}
         </Button>
-        <Button variant="secondary" className="relative lg:hidden" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <Button variant="secondary" className="relative lg:hidden" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t('action.filters')}>
           <SlidersHorizontal className="size-5" />
           <span className="hidden sm:inline">{t('action.filters')}</span>
           {activeCount > 0 && (

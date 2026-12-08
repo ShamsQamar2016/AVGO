@@ -67,6 +67,7 @@ export function SmartSearch({ examples = [], className, big = false }: { example
         <button
           type="submit"
           disabled={busy}
+          aria-label={t('action.search')}
           className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-4 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-70"
         >
           {busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}
