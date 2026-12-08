@@ -1,0 +1,63 @@
+# Checks every push and pull request: TypeScript, the test suites (against PostgreSQL),
+# known high-severity vulnerabilities in production dependencies, and that both Docker
+# images still build. Also runs weekly, so a newly published vulnerability or a broken
+# base image shows up even without a push.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1' # Mondays, 09:17 in Tashkent
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, tests, audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: avgo
+          POSTGRES_PASSWORD: avgo
+          POSTGRES_DB: avgo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U avgo -d avgo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Known vulnerabilities (production dependencies, high and critical)
+        run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    name: Docker image (${{ matrix.app }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f apps/${{ matrix.app }}/Dockerfile -t avgo-${{ matrix.app }}:ci .
