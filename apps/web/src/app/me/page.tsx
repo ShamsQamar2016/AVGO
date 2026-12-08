@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Modal, useFeedback } from '@/components/client-ui';
+import { DeleteAccountButton } from '@/components/delete-account';
 import { LangChooser } from '@/components/lang-switcher';
 import { Alert, Badge, Button, Field, LinkButton, Spinner } from '@/components/ui';
 import { VehiclesSection } from '@/components/vehicles';
@@ -161,17 +162,24 @@ function Profile() {
         <LangChooser />
       </section>
 
-      <Button
-        variant="ghost"
-        className="text-red-600 hover:bg-red-50"
-        onClick={() => {
-          logout();
-          router.replace('/');
-        }}
-      >
-        <LogOut className="size-5" />
-        {t('action.logout')}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            logout();
+            router.replace('/');
+          }}
+        >
+          <LogOut className="size-5" />
+          {t('action.logout')}
+        </Button>
+        <DeleteAccountButton businessCount={businesses.data?.length ?? 0} />
+      </div>
+      <p className="text-center text-sm">
+        <Link href="/privacy" className="text-slate-500 hover:text-slate-800">
+          {t('privacy.title')}
+        </Link>
+      </p>
 
       <Modal open={editing} onClose={() => setEditing(false)} title={t('common.name')}>
         <div className="space-y-4">

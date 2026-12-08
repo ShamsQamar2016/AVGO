@@ -23,6 +23,7 @@ export default function MeScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {user ? <Profile /> : <Guest />}
       <LanguageCard />
+      <AccountCard />
       <T variant="caption" style={styles.version}>
         AVGO {Constants.expoConfig?.version ?? ''}
       </T>
@@ -201,6 +202,48 @@ function Profile() {
         <Button title={t('action.save')} size="lg" block loading={busy} disabled={!name.trim()} onPress={() => void saveName()} />
       </Sheet>
     </View>
+  );
+}
+
+/** The privacy policy for everyone; deleting the account for the signed-in user (app stores require both). */
+function AccountCard() {
+  const { t, errorText } = useLang();
+  const { user, logout } = useAuth();
+  const toast = useToast();
+  const [deleting, setDeleting] = useState(false);
+
+  async function deleteAccount() {
+    const owned = await api.me.businesses().catch(() => [] as BusinessDto[]);
+    const message = [t('account.deleteText'), owned.length ? t('account.deleteBusinesses', { count: owned.length }) : null]
+      .filter(Boolean)
+      .join('\n\n');
+    const ok = await confirm({ title: t('account.deleteConfirm'), message, confirmText: t('account.deleteYes'), cancelText: t('action.cancel'), danger: true });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await api.me.delete();
+      logout();
+      toast(t('account.deleted'));
+    } catch (err) {
+      toast(errorText(err), 'error');
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Card style={styles.section}>
+      <ListRow icon="document-text-outline" title={t('privacy.title')} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_ORIGIN}/privacy`)} />
+      {user && (
+        <ListRow
+          icon="trash-outline"
+          title={t('account.delete')}
+          danger
+          right={deleting ? <Loading /> : undefined}
+          onPress={deleting ? undefined : () => void deleteAccount()}
+        />
+      )}
+    </Card>
   );
 }
 

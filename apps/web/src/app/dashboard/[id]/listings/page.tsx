@@ -139,8 +139,7 @@ function ListingRow({ listing, onChanged, onRemoved }: { listing: ListingDto; on
           )}
           <Button
             size="sm"
-            variant="ghost"
-            className="text-red-600 hover:bg-red-50"
+            variant="dangerGhost"
             disabled={busy}
             onClick={async () => {
               if (await confirm({ title: t('biz.deleteListingConfirm'), danger: true, confirmText: t('action.delete') })) {

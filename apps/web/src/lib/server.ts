@@ -8,6 +8,11 @@ export function apiInternalUrl(): string {
 }
 
 /** Language of the current request: the cookie the user chose, else the browser's Accept-Language. */
+/** The site's public origin, e.g. https://avgo.uz (PUBLIC_URL at runtime). */
+export function publicUrl(): string {
+  return (process.env.PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+}
+
 export async function getLang(): Promise<Lang> {
   const store = await cookies();
   const fromCookie = store.get(LANG_COOKIE)?.value;

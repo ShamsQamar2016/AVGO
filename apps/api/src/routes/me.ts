@@ -7,6 +7,7 @@ import { bookings, businesses, notifications, orders, partRequests, users, vehic
 import { requireUser } from '../lib/auth';
 import { paginated } from '../lib/dto';
 import { AppError, notFound, parse } from '../lib/errors';
+import { deleteAccount } from '../services/account';
 import { idParam, pageOf } from './helpers';
 
 const MAX_VEHICLES = 10;
@@ -15,7 +16,7 @@ const markReadSchema = z.object({ ids: z.array(z.uuid()).max(200).optional() });
 const vehicleUpdateSchema = vehicleSchema.partial();
 
 export function meRoutes(app: FastifyInstance, ctx: AppContext) {
-  const { db, map, views } = ctx;
+  const { db, map, views, notify, storage } = ctx;
 
   app.get('/me', async (request) => map.user(requireUser(request)));
 
@@ -25,6 +26,20 @@ export function meRoutes(app: FastifyInstance, ctx: AppContext) {
     if (input.name === undefined && input.lang === undefined) return map.user(user);
     const [row] = await db.update(users).set(input).where(eq(users.id, user.id)).returning();
     return map.user(row!);
+  });
+
+  /**
+   * Deletes the account and everything that belongs to it, at once and for good
+   * (app stores require this to be possible from inside the app). A blocked account
+   * cannot do this itself, so a block cannot be shed by signing up again.
+   */
+  app.delete('/me', async (request, reply) => {
+    const user = requireUser(request);
+    const { notifications, files } = await deleteAccount(db, user);
+    notify.queue(notifications);
+    await storage.remove(files);
+    request.log.info({ userId: user.id, files: files.length }, 'Account deleted');
+    return reply.code(204).send();
   });
 
   /* -------------------------------- vehicles -------------------------------- */

@@ -25,7 +25,12 @@ export function Footer() {
           <Link className="block text-slate-600 hover:text-brand-700" href="/me">{t('nav.profile')}</Link>
         </div>
       </div>
-      <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">© {new Date().getFullYear()} AVGO</div>
+      <div className="flex justify-center gap-4 border-t border-slate-100 py-4 text-xs text-slate-400">
+        <span>© {new Date().getFullYear()} AVGO</span>
+        <Link className="hover:text-slate-600" href="/privacy">
+          {t('privacy.title')}
+        </Link>
+      </div>
     </footer>
   );
 }

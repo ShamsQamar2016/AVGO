@@ -619,10 +619,10 @@ export function createAiService(deps: AiDeps): AiService {
               return {
                 from,
                 to,
+                // No customer names or phones: they stay in the app, not with the model provider.
                 items: dtos.map((b) => ({
                   time: formatDateTime(b.startsAt, 'uz'),
                   service: b.offering?.name ?? null,
-                  customer: b.customer.name,
                   car: b.vehicleLabel,
                   status: b.status,
                   note: b.customerNote,

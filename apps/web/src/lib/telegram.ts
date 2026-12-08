@@ -84,6 +84,11 @@ export function openExternal(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+/** Closes the Mini App (no-op outside Telegram). */
+export function closeMiniApp() {
+  if (isMiniApp()) window.Telegram?.WebApp?.close();
+}
+
 export function haptic(type: 'success' | 'error' | 'warning') {
   try {
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred(type);

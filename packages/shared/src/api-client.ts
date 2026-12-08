@@ -162,6 +162,8 @@ export function createApiClient(options: ApiClientOptions) {
     me: {
       get: () => get<UserDto>('/me'),
       update: (input: { name?: string; lang?: Lang }) => patch<UserDto>('/me', input),
+      /** Deletes the account and all its data for good. */
+      delete: () => del<void>('/me'),
       vehicles: () => get<VehicleDto[]>('/me/vehicles'),
       addVehicle: (input: VehicleInput) => post<VehicleDto>('/me/vehicles', input),
       updateVehicle: (id: string, input: Partial<VehicleInput>) => patch<VehicleDto>(`/me/vehicles/${id}`, input),

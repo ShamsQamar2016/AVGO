@@ -320,16 +320,31 @@ export function SectionHeader({ title, actionLabel, onAction, style }: { title: 
 }
 
 /** A tappable row with an icon, text and an arrow (profile menus, settings). */
-export function ListRow({ icon, title, subtitle, onPress, right }: { icon?: IconName; title: string; subtitle?: string; onPress?: () => void; right?: ReactNode }) {
+export function ListRow({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  right,
+  danger = false,
+}: {
+  icon?: IconName;
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: ReactNode;
+  /** Red, for an action that destroys something. */
+  danger?: boolean;
+}) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.listRow, pressed && styles.pressedRow]} accessibilityRole="button">
       {icon && (
-        <View style={styles.listRowIcon}>
-          <Ionicons name={icon} size={20} color={colors.brand600} />
+        <View style={[styles.listRowIcon, danger && styles.listRowIconDanger]}>
+          <Ionicons name={icon} size={20} color={danger ? colors.red600 : colors.brand600} />
         </View>
       )}
       <View style={styles.flex}>
-        <T variant="label" style={styles.listRowTitle} numberOfLines={1}>
+        <T variant="label" style={[styles.listRowTitle, danger && styles.listRowTitleDanger]} numberOfLines={1}>
           {title}
         </T>
         {!!subtitle && (
@@ -401,4 +416,6 @@ export const styles = StyleSheet.create({
   pressedRow: { backgroundColor: colors.slate50 },
   listRowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
   listRowTitle: { color: colors.slate900 },
+  listRowIconDanger: { backgroundColor: colors.red50 },
+  listRowTitleDanger: { color: colors.red600 },
 });

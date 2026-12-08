@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { safeNext } from '@/lib/nav';
 import { useTelegramLink } from '@/lib/telegram-link';
+import { ConsentNote } from './consent-note';
 import { LogoMark } from './logo';
 import { Alert, Button, Field, PageSpinner } from './ui';
 
@@ -253,7 +254,7 @@ export function LoginForm({ telegramBot, next }: { telegramBot: string | null; n
             </div>
           </form>
         )}
-        <p className="text-center text-xs text-slate-400">{t('auth.terms')}</p>
+        <ConsentNote className="text-center text-xs text-slate-400" />
       </div>
     </div>
   );

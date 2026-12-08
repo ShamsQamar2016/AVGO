@@ -50,6 +50,12 @@ export interface Config {
     mode: 'polling' | 'webhook' | 'off';
     webhookSecret: string;
   };
+  /** Where users reach the team: shown in the privacy policy and on the account deletion page. */
+  support: {
+    email: string;
+    /** Normalized +998 number, or empty. */
+    phone: string;
+  };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -105,6 +111,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       username: (env.TELEGRAM_BOT_USERNAME ?? '').replace(/^@/, ''),
       mode: telegramToken ? telegramMode : 'off',
       webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? '',
+    },
+    support: {
+      email: (env.SUPPORT_EMAIL ?? '').trim(),
+      phone: normalizePhone(env.SUPPORT_PHONE ?? '') ?? '',
     },
   };
 }

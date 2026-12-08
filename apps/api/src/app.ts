@@ -115,6 +115,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
           ai: ctx.ai.status(),
           telegramBot: config.telegram.token && config.telegram.username ? config.telegram.username : null,
           smsDevMode: config.sms.devMode,
+          support: { email: config.support.email || null, phone: config.support.phone || null },
         }),
       );
       authRoutes(api, ctx);

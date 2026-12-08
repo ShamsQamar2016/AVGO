@@ -34,11 +34,11 @@ apps/api         API: Fastify, PostgreSQL (Drizzle), Claude AI, Telegram bot, SM
 apps/web         Veb-sayt va Telegram Mini App (Next.js)
 apps/mobile      Mobil ilova (Expo / React Native)
 packages/shared  Umumiy turlar, tekshiruv sxemalari, tarjimalar (o'zbek/rus), avto katalog
-deploy/          Caddy (HTTPS) sozlamasi
+deploy/          Caddy (HTTPS) sozlamasi, zaxira va tiklash skriptlari
 docs/            Ishga tushirish bo'yicha qadamlar
 ```
 
-Ilova va sayt ikki tilda: o'zbek (lotin) va rus.
+Ilova va sayt o'zbek (lotin va kirill yozuvida) va rus tillarida.
 
 ## Kompyuterda ishga tushirish (dasturchi uchun)
 
@@ -70,11 +70,12 @@ npm run typecheck      # TypeScript tekshiruvi (hamma qism)
 
 ## Serverga joylash
 
-Kerak: Ubuntu 22.04/24.04 server (2 vCPU, 4 GB RAM, 40 GB disk), Docker, domen (A yozuvi server IP'siga).
+Kerak: O'zbekistondagi data-markazda Ubuntu 24.04 server (2 vCPU, 4 GB RAM, 40 GB disk; shaxsiy
+ma'lumotlar qonuni talabi), Docker, rsync, domen (A yozuvi server IP'siga).
 
 ```bash
-git clone https://github.com/ShamsQamar2016/AVGO.git avgo && cd avgo
-cp .env.example .env   # to'ldiring: domen, parollar, kalitlar
+git clone https://github.com/ShamsQamar2016/AVGO.git /opt/avgo && cd /opt/avgo
+cp .env.example .env   # to'ldiring: domen, parollar, kalitlar, aloqa
 docker compose up -d --build
 ```
 
@@ -84,11 +85,16 @@ avtomatik qo'llanadi.
 
 | Vazifa | Buyruq |
 |---|---|
-| Loglar | `docker compose logs -f api` |
+| Loglar | `docker compose logs -f api` (har xizmatga 5 × 10 MB, eskilari o'zi o'chadi) |
 | Yangilash | `git pull && docker compose up -d --build` |
-| Baza zaxirasi | `docker compose exec -T db pg_dump -U avgo avgo \| gzip > avgo-$(date +%F).sql.gz` |
-| Rasmlar zaxirasi | `docker run --rm -v avgo_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads.tgz -C /data .` |
+| Zaxira nusxa (baza va rasmlar) | `sudo bash deploy/backup.sh` |
+| Har kuni 03:30 da zaxira | `echo '30 3 * * * root bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1' \| sudo tee /etc/cron.d/avgo-backup` |
+| Zaxiradan tiklash | `sudo bash deploy/restore.sh` (kunlar ro'yxati), keyin `sudo bash deploy/restore.sh 2026-12-08` |
 | Demo ma'lumot (faqat sinov serverida) | `docker compose exec api node dist/cli/seed.js --allow-production` |
+
+Zaxiralar `/var/backups/avgo` da (`BACKUP_DIR`) 14 kun turadi (`KEEP_DAYS`, ko'pi bilan 30: maxfiylik
+siyosatidagi va'da). Rasmlar nusxasida o'zgarmagan fayllar oldingi kunga qattiq havola (hard link), shuning
+uchun har kun faqat yangi rasmlar joy oladi.
 
 ### Sozlamalar (`.env`)
 
@@ -99,6 +105,7 @@ avtomatik qo'llanadi.
 | `JWT_SECRET` | Kirish sessiyalari kaliti, kamida 32 belgi (`openssl rand -hex 32`) |
 | `ADMIN_PHONES` | Admin panelga kira oladigan telefonlar, vergul bilan |
 | `CORS_ORIGINS` | API'ga brauzerdan murojaat qila oladigan manzillar (standart: `https://DOMEN`) |
+| `SUPPORT_EMAIL`, `SUPPORT_PHONE` | Aloqa: maxfiylik siyosati va hisobni o'chirish sahifasida ko'rinadi (do'konlar talab qiladi) |
 | `SMS_PROVIDER` | `eskiz` — haqiqiy SMS; `console` — kodlar faqat API logiga (Eskiz tayyor bo'lguncha) |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM` | Eskiz.uz hisobi va jo'natuvchi raqami |
 | `SMS_TEMPLATE` | SMS matni; Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi shart |
@@ -109,6 +116,15 @@ avtomatik qo'llanadi.
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | @BotFather bergan bot ma'lumotlari |
 | `TELEGRAM_MODE`, `TELEGRAM_WEBHOOK_SECRET` | Serverda `webhook` va tasodifiy maxfiy kalit |
 | `WEBAPP_URL` | Mini App manzili (standart: `https://DOMEN`) |
+
+## Maxfiylik va hisobni o'chirish
+
+- Maxfiylik siyosati: `/privacy` (matn: `apps/web/src/content/privacy.ts`; o'zgartirganda `PRIVACY_UPDATED`
+  sanasini ham yangilang). Kirish oynasida siyosatga havola bor.
+- Hisobni o'chirish: ilovada Kabinet → «Hisobni o'chirish», saytda `/me` va `/delete-account` (do'konlar
+  so'raydigan havola). Hisob bilan birga mashinalar, so'rovlar, sharhlar, bizneslar, e'lonlar va rasmlar
+  o'chadi; kelgusi navbat va ochiq buyurtmalar bekor bo'ladi, qism qoldig'i qaytadi, ikkinchi tomon xabar oladi.
+- AI'ga mijozlarning ismi va telefoni yuborilmaydi.
 
 ## Telegram bot va Mini App
 

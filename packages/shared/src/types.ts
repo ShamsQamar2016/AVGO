@@ -318,4 +318,6 @@ export interface MetaDto {
   ai: AiStatusDto;
   telegramBot: string | null;
   smsDevMode: boolean;
+  /** How to reach the team (privacy policy, account deletion help). */
+  support: { email: string | null; phone: string | null };
 }

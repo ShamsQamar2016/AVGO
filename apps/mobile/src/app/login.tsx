@@ -1,12 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatPhone, normalizePhone } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { Logo } from '@/components/logo';
 import { Alert, Button, Field, Input, T } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { WEB_ORIGIN } from '@/lib/config';
 import { useLoad } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 import { useTelegramLink } from '@/lib/telegram-link';
@@ -17,6 +19,21 @@ type Step = 'phone' | 'code' | 'name';
 /** Only app paths: "next" comes from the route. */
 function safeNext(next: string | undefined): string | null {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+}
+
+/** "By continuing you agree…", with the privacy policy opening in the browser. */
+function ConsentNote() {
+  const { t } = useLang();
+  const [before, after = ''] = t('privacy.consent').split('{link}');
+  return (
+    <T variant="caption" style={styles.center}>
+      {before}
+      <Text style={styles.link} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_ORIGIN}/privacy`)} accessibilityRole="link">
+        {t('privacy.consentLink')}
+      </Text>
+      {after}
+    </T>
+  );
 }
 
 export default function LoginScreen() {
@@ -177,9 +194,7 @@ export default function LoginScreen() {
             </Field>
             {error && <Alert text={error} icon="alert-circle-outline" />}
             <Button title={t('auth.sendCode')} size="lg" block loading={busy} disabled={phoneInput.replace(/\D/g, '').length < 9} onPress={() => void requestCode()} />
-            <T variant="caption" style={styles.center}>
-              {t('auth.terms')}
-            </T>
+            <ConsentNote />
           </>
         )}
 
@@ -262,6 +277,7 @@ const styles = StyleSheet.create({
   content: { padding: 24, gap: 16, flexGrow: 1 },
   head: { alignItems: 'center', gap: 10, marginBottom: 8, marginTop: 8 },
   center: { textAlign: 'center' },
+  link: { color: colors.brand700, textDecorationLine: 'underline' },
   muted: { color: colors.slate500 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.slate300 },

@@ -12,20 +12,46 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 
 ## 2. Domen
 
-- [ ] Domen tanlash va sotib olish (masalan `avgo.uz`; band bo'lsa — muqobil variant).
-- [ ] DNS: `A` yozuvi `avgo.uz` → server IP, `A` yozuvi `www.avgo.uz` → server IP.
-- [ ] Domen boshqacha bo'lsa: `.env` dagi `DOMAIN` va `apps/mobile/eas.json` dagi manzillarni almashtiramiz.
+- [x] `avgo.uz` — TuronCloud (my.tdc.uz) orqali sotib olindi: avto-uzaytirish va WHOIS himoyasi yoqilgan,
+  NS-serverlar provayderniki.
+- [ ] Server IP ma'lum bo'lgach, TuronCloud'ning DNS-hostingida ikkita `A` yozuvi: `avgo.uz` → server IP va
+  `www.avgo.uz` → server IP. Yozuvlar bir necha daqiqadan bir necha soatgacha tarqaladi; HTTPS sertifikati
+  shundan keyin o'zi olinadi.
 
 ## 3. Server
 
-- [ ] VPS: Ubuntu 24.04, 2 vCPU, 4 GB RAM, 40 GB SSD (O'zbekistondagi yoki yaqin data-markaz).
-- [ ] Docker o'rnatish: `curl -fsSL https://get.docker.com | sh`.
+- [ ] VPS **O'zbekistondagi data-markazda** bo'lishi shart: «Shaxsga doir ma'lumotlar to'g'risida»gi Qonunga
+  ko'ra fuqarolarning shaxsiy ma'lumotlari O'zbekiston hududidagi serverlarda saqlanadi (maxfiylik
+  siyosatida ham shunday yozilgan). Tavsiya: Ubuntu 24.04, 2 vCPU, 4 GB RAM, 40 GB SSD, ochiq IPv4.
+- [ ] Tayyorlash: `timedatectl set-timezone Asia/Tashkent`, Docker (`curl -fsSL https://get.docker.com | sh`)
+  va rsync (`apt install -y rsync`).
 - [ ] 80 va 443 portlar ochiq bo'lsin (22 — faqat SSH uchun).
-- [ ] Kodni serverga olish va `.env` ni to'ldirish (`cp .env.example .env`).
+- [ ] Kodni `/opt/avgo` ga olish va `.env` ni to'ldirish (`cp .env.example .env`).
   Maxfiy qiymatlar: `openssl rand -hex 32` (JWT_SECRET), `openssl rand -hex 24` (POSTGRES_PASSWORD,
   TELEGRAM_WEBHOOK_SECRET).
+- [ ] Aloqa uchun `SUPPORT_EMAIL` va `SUPPORT_PHONE`: ular maxfiylik siyosati va hisobni o'chirish sahifasida
+  ko'rinadi, do'konlar ham aloqa manzilini so'raydi. `support@avgo.uz` kabi manzil uchun domen pochtasi
+  kerak (TuronCloud pochta xizmati yoki Yandex 360); bo'lmasa mavjud pochtangizni yozamiz.
+- [ ] Kunlik zaxira nusxa (baza va rasmlar, `/var/backups/avgo`, 14 kun saqlanadi):
 
-## 4. Kalitlar va hisoblar
+  ```bash
+  echo '30 3 * * * root bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1' | sudo tee /etc/cron.d/avgo-backup
+  ```
+
+  Maxfiylik siyosatida o'chirilgan ma'lumot zaxiradan 30 kun ichida yo'qolishi va'da qilingan, shuning uchun
+  saqlash muddati 30 kundan oshmaydi (skript bunga yo'l qo'ymaydi). Provayderda server zaxirasi (snapshot)
+  xizmati bo'lsa, uni ham yoqamiz: server butunlay ishdan chiqsa ham nusxa qoladi. U yerda ham muddat
+  30 kundan oshmasin.
+
+## 4. Shaxsiy ma'lumotlar bazasini ro'yxatdan o'tkazish
+
+- [ ] Qonunga ko'ra shaxsiy ma'lumotlar bazasining egasi uni ishlatishdan oldin **Shaxsga doir ma'lumotlar
+  bazalari davlat reyestri**dan o'tkazadi (Vazirlar Mahkamasining 2020-yil 8-fevraldagi 71-son qarori bilan
+  tasdiqlangan Nizom; ariza Personallashtirish markaziga beriladi). Ariza YaTT yoki MChJ nomidan beriladi.
+  Joriy tartib va onlayn ariza sahifasini birga tekshiramiz.
+- [ ] Shundan keyin maxfiylik siyosatiga xizmat egasining nomi va STIR raqamini qo'shamiz.
+
+## 5. Kalitlar va hisoblar
 
 - [ ] **Anthropic (Claude)**: console.anthropic.com → hisob → to'lov usuli → API Keys → kalit
   `ANTHROPIC_API_KEY` ga. Oylik xarajat limitini (spend limit) qo'yish tavsiya etiladi.
@@ -38,26 +64,38 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
   yoziladi); `SMS_DEV_MODE` doim `false` qoladi.
 - [ ] **Admin telefon(lar)i**: `ADMIN_PHONES` ga yozamiz.
 
-## 5. Ishga tushirish va tekshiruv
+## 6. Ishga tushirish va tekshiruv
 
 - [ ] `docker compose up -d --build`
 - [ ] `https://avgo.uz` ochiladi, `https://avgo.uz/api/v1/meta` javob beradi.
+- [ ] `https://avgo.uz/privacy` va `https://avgo.uz/delete-account` da aloqa ma'lumotlari to'g'ri.
 - [ ] Admin telefoni bilan kirish → `/admin` ochiladi.
 - [ ] Telegram'da botga `/start` → «AVGO» tugmasi Mini App'ni ochadi.
 - [ ] Sinov: biznes qo'shish → admin'da tasdiqlash → rasmdan e'lon → boshqa hisobdan buyurtma va navbat.
-- [ ] Zaxira nusxalar uchun cron (har kuni baza va rasmlar; buyruqlar README'da).
+- [ ] Zaxira: `sudo bash deploy/backup.sh` qo'lda bir marta. Hali haqiqiy foydalanuvchilar yo'qligida
+  tiklashni ham sinab ko'ramiz: `sudo bash deploy/restore.sh` (kunlar ro'yxati) →
+  `sudo bash deploy/restore.sh KUN`.
 
-## 6. Mobil ilova do'konlarga
+## 7. Mobil ilova do'konlarga
 
 - [ ] **Expo** hisobi (bepul) → `eas login` → `cd apps/mobile && eas init`.
 - [ ] Sinov APK: `eas build -p android --profile preview` → telefonga o'rnatib tekshiramiz.
-- [ ] **Google Play Console** (bir martalik $25): ilova sahifasi, skrinshotlar, maxfiylik siyosati havolasi →
-  `eas build -p android --profile production` → `eas submit -p android`.
+- [ ] **Google Play Console** (bir martalik $25). Akkaunt turi muhim:
+  - **shaxsiy** akkauntda ilovani hammaga chiqarishdan oldin yopiq sinov shart: kamida 12 sinovchi 14 kun
+    uzluksiz qatnashadi, keyin production'ga ariza beriladi. Shuning uchun akkauntni erta ochamiz va
+    sinovchilarni (oila, do'stlar, tanish ustalar) oldindan yig'amiz;
+  - **tashkilot** akkauntida bu talab yo'q, lekin MChJ va D-U-N-S raqami kerak (bepul, olish bir necha
+    hafta).
+- [ ] Do'kon sahifasi: maxfiylik siyosati — `https://avgo.uz/privacy`; hisobni o'chirish —
+  `https://avgo.uz/delete-account` (ilovada: Kabinet → «Hisobni o'chirish»). «Data safety» anketasini
+  maxfiylik siyosati asosida birga to'ldiramiz.
+- [ ] `eas build -p android --profile production` → `eas submit -p android`.
 - [ ] **Apple Developer** ($99/yil, ixtiyoriy keyinroq): `eas build -p ios --profile production` →
   `eas submit -p ios`.
 
-## 7. Keyingi bosqichda (ixtiyoriy)
+## 8. Keyingi bosqichda (ixtiyoriy)
 
+- Foydalanish shartlari (oferta): buyurtma, navbat va e'lonlar qoidalari.
 - Biznes egalari uchun qisqa video-qo'llanma va birinchi 20–30 servis/do'konni qo'lda qo'shish.
-- Analitika (masalan Yandex Metrica) va xatolar monitoringi.
+- Analitika (masalan Yandex Metrica) va xatolar monitoringi: qo'shilsa, maxfiylik siyosatiga ham yozamiz.
 - Push-bildirishnomalar mobil ilovada (Expo Notifications).

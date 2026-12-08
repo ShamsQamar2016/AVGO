@@ -59,6 +59,7 @@ const PROTECTED_WORDS = [
   'AVGO', 'Telegram', 'AI', 'SMS', 'VIN', 'OEM', 'Click', 'Payme', 'Uzum', 'Google', 'Yandex',
   'Android', 'iOS', 'App Store', 'Google Play', 'PDF', 'ID', 'JPG', 'PNG', 'WEBP', 'HEIC', 'MB',
   'Start', 'Mini App', 'Cobalt', 'Nexia', 'Gentra', 'Spark', 'Malibu', 'Damas',
+  'Anthropic', 'Claude', 'Eskiz', 'OpenStreetMap', 'IP', 'HTTPS',
 ];
 const PROTECTED_RE = new RegExp(
   `(\\{[^}]+\\}|https?:\\/\\/\\S+|@[A-Za-z0-9_]+|\\b(?:${PROTECTED_WORDS.map((w) => w.replace(/\s/g, '\\s')).join('|')})\\b)`,

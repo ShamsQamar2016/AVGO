@@ -3,10 +3,19 @@
 #   docker compose up -d --build
 name: avgo
 
+# Logs: at most 5 files of 10 MB per service; the oldest are deleted on their own
+# (the privacy policy promises limited, self-deleting technical logs).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: avgo
       POSTGRES_USER: avgo
@@ -24,6 +33,7 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
+    logging: *logging
     env_file: .env
     environment:
       NODE_ENV: production
@@ -44,6 +54,7 @@ services:
       args:
         API_INTERNAL_URL: http://api:4000
     restart: unless-stopped
+    logging: *logging
     environment:
       API_INTERNAL_URL: http://api:4000
       PUBLIC_URL: https://${DOMAIN}
@@ -53,6 +64,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
