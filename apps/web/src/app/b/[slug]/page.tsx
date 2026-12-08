@@ -9,7 +9,7 @@ import {
   tashkentDate,
   weekdayOf,
   type OfferingDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { ArrowRight, BadgeCheck, Clock, MapPin, MessageSquareText, Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';

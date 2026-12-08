@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LANGS, LANG_LABELS, formatPhone, type BusinessDto } from '@garago/shared';
+import { LANGS, LANG_LABELS, formatPhone, type BusinessDto } from '@avgo/shared';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -24,7 +24,7 @@ export default function MeScreen() {
       {user ? <Profile /> : <Guest />}
       <LanguageCard />
       <T variant="caption" style={styles.version}>
-        Garago {Constants.expoConfig?.version ?? ''}
+        AVGO {Constants.expoConfig?.version ?? ''}
       </T>
     </ScrollView>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { SERVICE_CATEGORIES, localize, toQueryString, type BusinessDto } from '@garago/shared';
+import { SERVICE_CATEGORIES, localize, toQueryString, type BusinessDto } from '@avgo/shared';
 import { List, LocateFixed, Map as MapIcon, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';

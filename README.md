@@ -1,4 +1,4 @@
-# Garago
+# AVGO
 
 Avtoservisga yozilish va ehtiyot qismlar bozori — bitta platformada. Veb-sayt, mobil ilova (Android/iOS),
 Telegram bot va Mini App bitta API va bitta bazada ishlaydi. Har joyda sun'iy intellekt (Claude) yordam beradi.
@@ -45,8 +45,8 @@ Ilova va sayt ikki tilda: o'zbek (lotin) va rus.
 Kerak: Node.js 22+, PostgreSQL 16. Bazani Docker bilan ko'tarish mumkin:
 
 ```bash
-docker run -d --name garago-db -p 5432:5432 \
-  -e POSTGRES_USER=garago -e POSTGRES_PASSWORD=garago -e POSTGRES_DB=garago postgres:16-alpine
+docker run -d --name avgo-db -p 5432:5432 \
+  -e POSTGRES_USER=avgo -e POSTGRES_PASSWORD=avgo -e POSTGRES_DB=avgo postgres:16-alpine
 ```
 
 ```bash
@@ -73,7 +73,7 @@ npm run typecheck      # TypeScript tekshiruvi (hamma qism)
 Kerak: Ubuntu 22.04/24.04 server (2 vCPU, 4 GB RAM, 40 GB disk), Docker, domen (A yozuvi server IP'siga).
 
 ```bash
-git clone <repo-manzili> garago && cd garago
+git clone https://github.com/ShamsQamar2016/AVGO.git avgo && cd avgo
 cp .env.example .env   # to'ldiring: domen, parollar, kalitlar
 docker compose up -d --build
 ```
@@ -86,15 +86,15 @@ avtomatik qo'llanadi.
 |---|---|
 | Loglar | `docker compose logs -f api` |
 | Yangilash | `git pull && docker compose up -d --build` |
-| Baza zaxirasi | `docker compose exec -T db pg_dump -U garago garago \| gzip > garago-$(date +%F).sql.gz` |
-| Rasmlar zaxirasi | `docker run --rm -v garago_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads.tgz -C /data .` |
+| Baza zaxirasi | `docker compose exec -T db pg_dump -U avgo avgo \| gzip > avgo-$(date +%F).sql.gz` |
+| Rasmlar zaxirasi | `docker run --rm -v avgo_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads.tgz -C /data .` |
 | Demo ma'lumot (faqat sinov serverida) | `docker compose exec api node dist/cli/seed.js --allow-production` |
 
 ### Sozlamalar (`.env`)
 
 | O'zgaruvchi | Nima uchun |
 |---|---|
-| `DOMAIN` | Sayt domeni, masalan `garago.uz` |
+| `DOMAIN` | Sayt domeni, masalan `avgo.uz` |
 | `POSTGRES_PASSWORD` | Baza paroli (uzun, tasodifiy: `openssl rand -hex 24`) |
 | `JWT_SECRET` | Kirish sessiyalari kaliti, kamida 32 belgi (`openssl rand -hex 32`) |
 | `ADMIN_PHONES` | Admin panelga kira oladigan telefonlar, vergul bilan |
@@ -114,7 +114,7 @@ avtomatik qo'llanadi.
 
 1. @BotFather → `/newbot` → token va username'ni `.env` ga yozing, `TELEGRAM_MODE=webhook` va
    `TELEGRAM_WEBHOOK_SECRET` qo'ying, `docker compose up -d`.
-2. API ishga tushganda webhook'ni va bot menyusidagi «Garago» (Mini App) tugmasini o'zi o'rnatadi.
+2. API ishga tushganda webhook'ni va bot menyusidagi «AVGO» (Mini App) tugmasini o'zi o'rnatadi.
 3. Bot orqali: kirish (sayt va ilovada «Telegram orqali kirish»), buyurtma, navbat va takliflar haqida
    xabarlar, Mini App. Telegram'da sayt avtomatik Mini App ko'rinishida ochiladi va foydalanuvchini taniydi.
 
@@ -140,7 +140,7 @@ orqali kira oladi.
 
 ## Mobil ilova
 
-Expo (React Native), bundle ID: `uz.garago.app`. Qurish EAS orqali:
+Expo (React Native), bundle ID: `uz.avgo.app`. Qurish EAS orqali:
 
 ```bash
 npm i -g eas-cli && eas login

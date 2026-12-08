@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatDateTime, formatPhone, formatPrice, type OrderDto, type OrderStatus } from '@garago/shared';
+import { formatDateTime, formatPhone, formatPrice, type OrderDto, type OrderStatus } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';

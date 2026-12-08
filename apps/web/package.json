@@ -1,5 +1,5 @@
 {
-  "name": "@garago/web",
+  "name": "@avgo/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@garago/shared": "0.1.0",
+    "@avgo/shared": "0.1.0",
     "leaflet": "1.9.4",
     "lucide-react": "1.88.0",
     "next": "16.5.1",

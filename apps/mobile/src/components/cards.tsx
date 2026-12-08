@@ -9,7 +9,7 @@ import {
   type BusinessDto,
   type ListingDto,
   type PartRequestDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fullAddress, regionName } from '@/lib/format';

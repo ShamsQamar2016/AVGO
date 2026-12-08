@@ -66,7 +66,7 @@ export class ApiError extends Error {
 }
 
 export interface ApiClientOptions {
-  /** Base URL including the version prefix, e.g. "https://garago.uz/api/v1" or "/api/v1". */
+  /** Base URL including the version prefix, e.g. "https://avgo.uz/api/v1" or "/api/v1". */
   baseUrl: string;
   getToken?: () => string | null | undefined | Promise<string | null | undefined>;
   getLang?: () => Lang;

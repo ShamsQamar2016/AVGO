@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import { otpRequestSchema, otpVerifySchema, telegramWebAppSchema, type AuthResponse } from '@garago/shared';
+import { otpRequestSchema, otpVerifySchema, telegramWebAppSchema, type AuthResponse } from '@avgo/shared';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';

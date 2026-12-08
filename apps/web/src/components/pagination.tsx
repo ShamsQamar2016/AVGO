@@ -1,4 +1,4 @@
-import { toQueryString } from '@garago/shared';
+import { toQueryString } from '@avgo/shared';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { cx } from './ui';

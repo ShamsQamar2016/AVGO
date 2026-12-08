@@ -8,7 +8,7 @@ export default defineConfig({
     hookTimeout: 60_000,
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago_test',
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgresql://avgo:avgo@localhost:5432/avgo_test',
       JWT_SECRET: 'test-secret-test-secret-test-secret-123',
       SMS_PROVIDER: 'console',
       SMS_DEV_MODE: 'true',

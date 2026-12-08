@@ -6,7 +6,7 @@ import {
   type IdentifyResultDto,
   type MediaDto,
   type VehicleDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, formatPhone, type AdminStatsDto, type BusinessDto, type UserDto } from '@garago/shared';
+import { formatDateTime, formatPhone, type AdminStatsDto, type BusinessDto, type UserDto } from '@avgo/shared';
 import { BadgeCheck, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';

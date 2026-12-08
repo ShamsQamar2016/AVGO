@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPhone, type BusinessDto } from '@garago/shared';
+import { formatPhone, type BusinessDto } from '@avgo/shared';
 import { Bell, CalendarCheck, ChevronRight, ClipboardList, LogOut, Pencil, Plus, Send, Shield, ShoppingBag, Store } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

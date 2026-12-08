@@ -16,7 +16,7 @@ import {
   tashkentToUtc,
   type BusinessStatsDto,
   type SlotDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, ne, sql, type SQL } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -85,7 +85,7 @@ export function businessRoutes(app: FastifyInstance, ctx: AppContext) {
 
   async function uniqueSlug(name: string): Promise<string> {
     let base = slugify(cyrillicToLatin(name).replace(/['ʻʼ`’‘]/g, '')).slice(0, 50).replace(/-+$/, '');
-    if (base.length < 3) base = `garago-${base || 'biznes'}`.replace(/-+$/, '');
+    if (base.length < 3) base = `avgo-${base || 'biznes'}`.replace(/-+$/, '');
     for (let attempt = 0; attempt < 6; attempt++) {
       const candidate = attempt === 0 ? base : `${base}-${randomBytes(2).toString('hex')}`;
       const [taken] = await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.slug, candidate));

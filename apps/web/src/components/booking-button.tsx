@@ -12,7 +12,7 @@ import {
   type SlotDto,
   type VehicleDto,
   type WorkingHours,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { CalendarCheck, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';

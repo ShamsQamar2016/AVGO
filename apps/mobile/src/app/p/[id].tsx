@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { findPartCategory, formatDateTime, formatPrice, localize } from '@garago/shared';
+import { findPartCategory, formatDateTime, formatPrice, localize } from '@avgo/shared';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

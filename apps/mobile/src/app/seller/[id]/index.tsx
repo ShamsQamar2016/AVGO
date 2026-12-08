@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatRating, type BusinessDto, type BusinessStatsDto } from '@garago/shared';
+import { formatRating, type BusinessDto, type BusinessStatsDto } from '@avgo/shared';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import type { ComponentProps } from 'react';

@@ -8,7 +8,7 @@
  * Demo accounts use phones in the +998 90 000 xx xx range; sign in with the SMS dev code.
  * Admin rights are not seeded: they come from ADMIN_PHONES when an admin signs in.
  */
-import { addDays, DEFAULT_WORKING_HOURS, tashkentDate, tashkentToUtc, weekdayOf, type WorkingHours } from '@garago/shared';
+import { addDays, DEFAULT_WORKING_HOURS, tashkentDate, tashkentToUtc, weekdayOf, type WorkingHours } from '@avgo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { listingSearchText } from '../lib/search';
 import { recomputeRating, refreshBusinessSearch } from '../routes/businesses';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { BookingStatus, ListingStatus, OfferStatus, OrderStatus, RequestStatus } from '@garago/shared';
+import type { BookingStatus, ListingStatus, OfferStatus, OrderStatus, RequestStatus } from '@avgo/shared';
 import { useT } from '@/lib/i18n';
 import { Badge } from './ui';
 

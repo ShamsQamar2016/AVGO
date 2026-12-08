@@ -2,7 +2,7 @@
 import { createDatabase } from '../db';
 import { reindexSearch } from '../db/reindex';
 
-const database = createDatabase(process.env.DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago', 2);
+const database = createDatabase(process.env.DATABASE_URL ?? 'postgresql://avgo:avgo@localhost:5432/avgo', 2);
 reindexSearch(database.db)
   .then((result) => console.log('Search text rebuilt:', result))
   .catch((err: unknown) => {

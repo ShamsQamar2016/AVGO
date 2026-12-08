@@ -7,7 +7,7 @@ import {
   type OrderDto,
   type PartRequestDto,
   type ReviewDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { and, count, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from '../db';
 import { businesses, listingCompat, offers, reviews, serviceOfferings, users } from '../db/schema';

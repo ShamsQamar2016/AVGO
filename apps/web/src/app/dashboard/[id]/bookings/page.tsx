@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, formatPhone, type BookingDto, type BookingStatus } from '@garago/shared';
+import { formatDateTime, formatPhone, type BookingDto, type BookingStatus } from '@avgo/shared';
 import { CalendarX2, Car, Phone } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';

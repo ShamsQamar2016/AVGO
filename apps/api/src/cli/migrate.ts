@@ -2,7 +2,7 @@
 import { createDatabase } from '../db';
 import { runMigrations } from '../db/migrate';
 
-const database = createDatabase(process.env.DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago', 1);
+const database = createDatabase(process.env.DATABASE_URL ?? 'postgresql://avgo:avgo@localhost:5432/avgo', 1);
 runMigrations(database.db)
   .then(() => console.log('Migrations applied'))
   .catch((err: unknown) => {

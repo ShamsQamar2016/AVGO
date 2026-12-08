@@ -1,4 +1,4 @@
-import type { MediaDto } from '@garago/shared';
+import type { MediaDto } from '@avgo/shared';
 import { inArray } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';

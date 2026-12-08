@@ -1,4 +1,4 @@
-import { addDays, DEFAULT_WORKING_HOURS, normalizeForSearch, tashkentDate, tashkentToUtc } from '@garago/shared';
+import { addDays, DEFAULT_WORKING_HOURS, normalizeForSearch, tashkentDate, tashkentToUtc } from '@avgo/shared';
 import { describe, expect, it } from 'vitest';
 import { listingSearchText, planQuery, requiredMatches, stem, synonymToken, termsOf } from '../src/lib/search';
 import { daySlots, isBookableDate, isFarEnough, overlapCount } from '../src/lib/slots';

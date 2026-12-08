@@ -49,7 +49,7 @@ export interface ChatRequest {
   maxIterations: number;
 }
 
-/** The two ways Garago calls a model; tests replace it with a fake. */
+/** The two ways AVGO calls a model; tests replace it with a fake. */
 export interface AiModel {
   readonly model: string;
   structured<T>(request: StructuredRequest<T>): Promise<{ data: T; usage: AiUsage }>;

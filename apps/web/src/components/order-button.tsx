@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice, type ListingDto, type OrderDto } from '@garago/shared';
+import { formatPrice, type ListingDto, type OrderDto } from '@avgo/shared';
 import { CircleCheck, Minus, Plus, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';

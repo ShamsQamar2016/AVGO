@@ -11,7 +11,7 @@ import {
   type ListingDto,
   type OfferingDto,
   type Paginated,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { Image } from 'expo-image';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';

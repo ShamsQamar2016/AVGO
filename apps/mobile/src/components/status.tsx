@@ -1,4 +1,4 @@
-import type { BookingStatus, Condition, ListingStatus, OfferStatus, OrderStatus, RequestStatus } from '@garago/shared';
+import type { BookingStatus, Condition, ListingStatus, OfferStatus, OrderStatus, RequestStatus } from '@avgo/shared';
 import { useT } from '@/lib/i18n';
 import { Badge, type Tone } from './ui';
 

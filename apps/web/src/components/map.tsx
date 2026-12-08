@@ -18,7 +18,7 @@ async function loadLeaflet() {
 function pinIcon(L: typeof import('leaflet'), label?: string) {
   return L.divIcon({
     className: '',
-    html: `<div class="garago-pin" title="${label ? label.replace(/"/g, '&quot;') : ''}"></div>`,
+    html: `<div class="avgo-pin" title="${label ? label.replace(/"/g, '&quot;') : ''}"></div>`,
     iconSize: [28, 28],
     iconAnchor: [14, 28],
     popupAnchor: [0, -26],

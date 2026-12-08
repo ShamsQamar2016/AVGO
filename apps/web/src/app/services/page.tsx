@@ -1,4 +1,4 @@
-import { findRegion, findServiceCategory, localize } from '@garago/shared';
+import { findRegion, findServiceCategory, localize } from '@avgo/shared';
 import { Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import { BusinessCard } from '@/components/cards';

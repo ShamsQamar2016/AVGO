@@ -1,4 +1,4 @@
-import { carLabel, type CompatDto } from '@garago/shared';
+import { carLabel, type CompatDto } from '@avgo/shared';
 
 /** "Chevrolet Cobalt 2013–2023", "Kia K5 2020+". */
 export function compatLabel(c: CompatDto): string {

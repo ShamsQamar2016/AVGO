@@ -1,4 +1,4 @@
-import { addDays, minutesOf, tashkentDate, tashkentToUtc, timeOf, weekdayOf, type WorkingHours } from '@garago/shared';
+import { addDays, minutesOf, tashkentDate, tashkentToUtc, timeOf, weekdayOf, type WorkingHours } from '@avgo/shared';
 
 /** Slots start every 30 minutes. */
 export const SLOT_STEP_MIN = 30;

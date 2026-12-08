@@ -1,6 +1,6 @@
 /** Uzbek (Latin) UI strings. The source of truth for keys; Cyrillic is derived from these. */
 export const uz = {
-  'app.name': 'Garago',
+  'app.name': 'AVGO',
   'app.tagline': 'Avtoservis, ehtiyot qismlar va ustalar — bir joyda',
 
   'nav.home': 'Bosh sahifa',
@@ -232,7 +232,7 @@ export const uz = {
   'offer.status.rejected': 'Rad etildi',
   'offer.status.withdrawn': 'Qaytarib olindi',
 
-  'auth.title': "Garago'ga kirish",
+  'auth.title': "AVGO'ga kirish",
   'auth.subtitle': 'Telefon raqamingiz yoki Telegram orqali kiring',
   'auth.phone': 'Telefon raqamingiz',
   'auth.sendCode': 'Kod olish',
@@ -348,7 +348,7 @@ export const uz = {
   'ai.foundServices': 'Mos servislar',
   'ai.disclaimer': 'AI maslahati taxminiy. Aniq tashxisni usta qo\'yadi.',
   'ai.newChat': 'Yangi suhbat',
-  'ai.welcome': "Salom! Men Garago AI yordamchisiman. Mashinangizdagi muammoni tasvirlang yoki kerakli qismni yozing — topib beraman.",
+  'ai.welcome': "Salom! Men AVGO AI yordamchisiman. Mashinangizdagi muammoni tasvirlang yoki kerakli qismni yozing — topib beraman.",
 
   'review.write': 'Sharh yozish',
   'review.thanks': 'Sharhingiz uchun rahmat!',
@@ -376,8 +376,8 @@ export const uz = {
   'notif.open': 'Ochish',
   'notif.empty': "Bildirishnomalar yo'q",
 
-  'bot.welcome': "Assalomu alaykum! Garago — avtoservislar, ehtiyot qismlar va ustalar platformasi.\n\n🔧 Servis toping va navbatga yoziling\n🛒 Ehtiyot qism toping yoki so'rov qoldiring\n🤖 AI yordamchidan maslahat oling\n\nPastdagi tugma orqali ilovani oching.",
-  'bot.open': "Garago'ni ochish",
+  'bot.welcome': "Assalomu alaykum! AVGO — avtoservislar, ehtiyot qismlar va ustalar platformasi.\n\n🔧 Servis toping va navbatga yoziling\n🛒 Ehtiyot qism toping yoki so'rov qoldiring\n🤖 AI yordamchidan maslahat oling\n\nPastdagi tugma orqali ilovani oching.",
+  'bot.open': "AVGO'ni ochish",
   'bot.sharePhone': '📱 Telefon raqamni ulash',
   'bot.sharePhoneText': "Bildirishnomalar va qo'ng'iroqlar uchun telefon raqamingizni ulang:",
   'bot.phoneSaved': 'Rahmat! Telefon raqamingiz saqlandi.',
@@ -385,8 +385,8 @@ export const uz = {
   'bot.phoneNotOwn': "Iltimos, o'zingizning raqamingizni yuboring.",
   'bot.loginConfirmed': '✅ Kirish tasdiqlandi. Brauzer yoki ilovaga qayting.',
   'bot.loginExpired': 'Havola eskirgan. Saytda qaytadan urinib ko\'ring.',
-  'bot.help': "Garago bilan ishlash uchun pastdagi «Garago'ni ochish» tugmasini bosing. Savollar bo'lsa, shu yerga yozing.",
-  'bot.loginConfirmQuestion': "Garago'ga kirishni tasdiqlaysizmi?\n\nAgar kirishni o'zingiz boshlamagan bo'lsangiz, «Bekor qilish»ni bosing.",
+  'bot.help': "AVGO bilan ishlash uchun pastdagi «AVGO'ni ochish» tugmasini bosing. Savollar bo'lsa, shu yerga yozing.",
+  'bot.loginConfirmQuestion': "AVGO'ga kirishni tasdiqlaysizmi?\n\nAgar kirishni o'zingiz boshlamagan bo'lsangiz, «Bekor qilish»ni bosing.",
   'bot.loginConfirmButton': '✅ Tasdiqlash',
   'bot.loginCancelButton': '❌ Bekor qilish',
   'bot.loginCancelled': 'Kirish bekor qilindi.',

@@ -1,6 +1,6 @@
 'use client';
 
-import { findServiceCategory, formatPrice, localize, type OfferingDto } from '@garago/shared';
+import { findServiceCategory, formatPrice, localize, type OfferingDto } from '@avgo/shared';
 import { Clock, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Modal, useFeedback } from '@/components/client-ui';

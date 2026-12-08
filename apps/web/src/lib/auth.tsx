@@ -1,6 +1,6 @@
 'use client';
 
-import type { AuthResponse, UserDto } from '@garago/shared';
+import type { AuthResponse, UserDto } from '@avgo/shared';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PageSpinner } from '@/components/ui';

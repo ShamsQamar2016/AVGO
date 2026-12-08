@@ -11,7 +11,7 @@ import {
   type Condition,
   type OfferDto,
   type PartRequestDetailDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { BadgeCheck, Car, CircleCheck, Phone, Send, Store } from 'lucide-react';
 import Link from 'next/link';
 import { use, useEffect, useState } from 'react';

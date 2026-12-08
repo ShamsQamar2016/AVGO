@@ -30,6 +30,6 @@ export const storage = {
 };
 
 export const KEYS = {
-  token: 'garago_token',
-  lang: 'garago_lang',
+  token: 'avgo_token',
+  lang: 'avgo_lang',
 } as const;

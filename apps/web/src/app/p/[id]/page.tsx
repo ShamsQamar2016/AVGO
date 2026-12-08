@@ -1,4 +1,4 @@
-import { findPartCategory, findRegion, formatDateTime, formatPrice, localize } from '@garago/shared';
+import { findPartCategory, findRegion, formatDateTime, formatPrice, localize } from '@avgo/shared';
 import { BadgeCheck, Car, Eye, Hash, Store, Tag } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';

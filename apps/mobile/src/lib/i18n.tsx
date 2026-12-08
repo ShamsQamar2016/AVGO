@@ -1,4 +1,4 @@
-import { createT, detectLang, errorMessage, isLang, type I18nKey, type Lang, type TParams } from '@garago/shared';
+import { createT, detectLang, errorMessage, isLang, type I18nKey, type Lang, type TParams } from '@avgo/shared';
 import { getLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { session } from './api';

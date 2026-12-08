@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, EmptyState } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
 
-/** Unknown deep links (an old notification, a mistyped garago:// link) land here. */
+/** Unknown deep links (an old notification, a mistyped avgo:// link) land here. */
 export default function NotFoundScreen() {
   const { t } = useLang();
   return (

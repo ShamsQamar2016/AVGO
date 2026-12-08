@@ -1,6 +1,6 @@
 'use client';
 
-import { toQueryString, type VehicleDto } from '@garago/shared';
+import { toQueryString, type VehicleDto } from '@avgo/shared';
 import { Car, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

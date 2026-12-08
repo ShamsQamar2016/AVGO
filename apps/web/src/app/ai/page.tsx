@@ -1,6 +1,6 @@
 'use client';
 
-import type { AiCard, AiMode, BusinessDto } from '@garago/shared';
+import type { AiCard, AiMode, BusinessDto } from '@avgo/shared';
 import { Camera, Loader2, RotateCcw, SendHorizontal, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -21,7 +21,7 @@ interface Message {
   error?: boolean;
 }
 
-const STORAGE_KEY = 'garago_ai_chat';
+const STORAGE_KEY = 'avgo_ai_chat';
 const HISTORY = 20;
 
 function loadSaved(): { mode: AiMode; businessId: string; messages: Message[] } | null {

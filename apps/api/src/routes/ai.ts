@@ -1,4 +1,4 @@
-import { aiChatSchema, aiIdentifySchema, aiListingDraftSchema, aiSearchSchema } from '@garago/shared';
+import { aiChatSchema, aiIdentifySchema, aiListingDraftSchema, aiSearchSchema } from '@avgo/shared';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
 import { requireUser } from '../lib/auth';

@@ -1,5 +1,5 @@
 {
-  "name": "@garago/mobile",
+  "name": "@avgo/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
-    "@garago/shared": "0.1.0",
+    "@avgo/shared": "0.1.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",

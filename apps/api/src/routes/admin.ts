@@ -6,7 +6,7 @@ import {
   tashkentDate,
   tashkentToUtc,
   type AdminStatsDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { and, count, desc, eq, gt, gte, ilike, or, type SQL } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';

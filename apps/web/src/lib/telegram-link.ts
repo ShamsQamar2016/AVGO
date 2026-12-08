@@ -1,6 +1,6 @@
 'use client';
 
-import type { AuthResponse } from '@garago/shared';
+import type { AuthResponse } from '@avgo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { isMiniApp, openExternal } from './telegram';

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice, type ListingDto, type ListingStatus } from '@garago/shared';
+import { formatPrice, type ListingDto, type ListingStatus } from '@avgo/shared';
 import { Archive, Camera, CircleCheck, Eye, Package, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

@@ -1,4 +1,4 @@
-import { carLabel, findRegion, localize, type CompatDto, type Lang } from '@garago/shared';
+import { carLabel, findRegion, localize, type CompatDto, type Lang } from '@avgo/shared';
 import { Linking } from 'react-native';
 
 /** "Chevrolet Cobalt 2013–2023", "Kia K5 2020+". */

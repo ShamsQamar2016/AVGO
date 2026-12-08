@@ -1,6 +1,6 @@
 'use client';
 
-import { createApiClient, DEFAULT_LANG, type Lang } from '@garago/shared';
+import { createApiClient, DEFAULT_LANG, type Lang } from '@avgo/shared';
 import { TOKEN_KEY } from './constants';
 
 let currentLang: Lang = DEFAULT_LANG;

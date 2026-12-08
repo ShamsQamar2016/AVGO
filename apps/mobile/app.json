@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Garago",
-    "slug": "garago",
+    "name": "AVGO",
+    "slug": "avgo",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "garago",
+    "scheme": "avgo",
     "userInterfaceStyle": "light",
     "backgroundColor": "#f8fafc",
     "ios": {
-      "bundleIdentifier": "uz.garago.app",
+      "bundleIdentifier": "uz.avgo.app",
       "supportsTablet": true
     },
     "android": {
-      "package": "uz.garago.app",
+      "package": "uz.avgo.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#2347ef"
@@ -39,15 +39,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Garago e'lon va so'rovlarga rasm qo'shish uchun galereyangizdan foydalanadi.",
-          "cameraPermission": "Garago ehtiyot qism yoki nosozlikni rasmga olish uchun kameradan foydalanadi.",
+          "photosPermission": "AVGO e'lon va so'rovlarga rasm qo'shish uchun galereyangizdan foydalanadi.",
+          "cameraPermission": "AVGO ehtiyot qism yoki nosozlikni rasmga olish uchun kameradan foydalanadi.",
           "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Garago yaqin atrofdagi servislarni ko'rsatish uchun joylashuvingizdan foydalanadi."
+          "locationWhenInUsePermission": "AVGO yaqin atrofdagi servislarni ko'rsatish uchun joylashuvingizdan foydalanadi."
         }
       ]
     ]

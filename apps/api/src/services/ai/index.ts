@@ -33,7 +33,7 @@ import {
   type ListingDto,
   type PartRequestDto,
   type PriceStatsDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { and, asc, count, desc, eq, gt, gte, inArray, lt, ne, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import { z } from 'zod';
@@ -444,7 +444,7 @@ export function createAiService(deps: AiDeps): AiService {
     const searchParts = betaZodTool({
       name: 'search_parts',
       description:
-        'Search active part listings on Garago. Returns up to 5 matches (price in so\'m, condition, seller, which cars it fits). Put part words in query as sellers write them; use catalog slugs for the filters.',
+        'Search active part listings on AVGO. Returns up to 5 matches (price in so\'m, condition, seller, which cars it fits). Put part words in query as sellers write them; use catalog slugs for the filters.',
       inputSchema: z.object({
         query: z.string().describe('Part words, e.g. "kolodka old", "amortizator", "масляный фильтр"'),
         category: z.enum(PART_CATEGORY_SLUGS).optional(),
@@ -476,7 +476,7 @@ export function createAiService(deps: AiDeps): AiService {
     const searchServices = betaZodTool({
       name: 'search_services',
       description:
-        'Search car services and workshops on Garago. Returns up to 5 with rating, address, distance (when the user shared location), starting price and whether open now.',
+        'Search car services and workshops on AVGO. Returns up to 5 with rating, address, distance (when the user shared location), starting price and whether open now.',
       inputSchema: z.object({
         query: z.string().optional().describe('Service words or a workshop name, e.g. "shinomontaj", "razval"'),
         category: z.enum(SERVICE_CATEGORY_SLUGS).optional(),
@@ -503,7 +503,7 @@ export function createAiService(deps: AiDeps): AiService {
 
     const priceStats = betaZodTool({
       name: 'price_stats',
-      description: "Price statistics (count, min, median, max in so'm) of active part listings on Garago matching the filters.",
+      description: "Price statistics (count, min, median, max in so'm) of active part listings on AVGO matching the filters.",
       inputSchema: z.object({
         query: z.string().optional().describe('Part words'),
         category: z.enum(PART_CATEGORY_SLUGS).optional(),
@@ -515,13 +515,13 @@ export function createAiService(deps: AiDeps): AiService {
     });
 
     const tools: RunnableTool[] = [searchParts, searchServices, priceStats];
-    const noBusiness = { error: 'The user has no business of this kind on Garago yet. Suggest creating one in the app.' };
+    const noBusiness = { error: 'The user has no business of this kind on AVGO yet. Suggest creating one in the app.' };
 
     if (opts.mode === 'seller') {
       tools.push(
         betaZodTool({
           name: 'business_overview',
-          description: "The seller's business on Garago: active listings, total views, the five most viewed listings, and open part requests in its region.",
+          description: "The seller's business on AVGO: active listings, total views, the five most viewed listings, and open part requests in its region.",
           inputSchema: z.object({}),
           run: () =>
             safe(async () => {
@@ -632,7 +632,7 @@ export function createAiService(deps: AiDeps): AiService {
         }),
         betaZodTool({
           name: 'service_prices',
-          description: "Prices that services on Garago list for a service category (in so'm): count, lowest, median and highest starting price.",
+          description: "Prices that services on AVGO list for a service category (in so'm): count, lowest, median and highest starting price.",
           inputSchema: z.object({
             category: z.enum(SERVICE_CATEGORY_SLUGS),
             region: z.enum(REGION_SLUGS).optional().describe("Defaults to the business's region"),
@@ -686,7 +686,7 @@ export function createAiService(deps: AiDeps): AiService {
     const now = new Date();
     const today = tashkentDate(now);
     const context = [
-      'App context (from the Garago app, not typed by the user):',
+      'App context (from the AVGO app, not typed by the user):',
       `- Interface language: ${LANGUAGE_NAMES[input.lang]}`,
       `- Now in Tashkent: ${today} ${tashkentTime(now)} (${weekdayOf(today)})`,
       `- User's region: ${region ? `${findRegion(region)?.name.uz ?? region} (${region})` : 'unknown'}`,
@@ -696,7 +696,7 @@ export function createAiService(deps: AiDeps): AiService {
         ? [
             business
               ? `- User's business: "${business.name}" (${[business.sellsParts && 'sells parts', business.providesServices && 'provides services'].filter(Boolean).join(', ')}), region ${business.regionSlug}`
-              : '- User has no business of this kind on Garago yet',
+              : '- User has no business of this kind on AVGO yet',
           ]
         : []),
     ].join('\n');

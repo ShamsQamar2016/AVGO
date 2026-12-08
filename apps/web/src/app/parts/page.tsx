@@ -1,4 +1,4 @@
-import { findMake, findPartCategory, findRegion, toQueryString, type ListingQuery } from '@garago/shared';
+import { findMake, findPartCategory, findRegion, toQueryString, type ListingQuery } from '@avgo/shared';
 import { ClipboardList, PackageSearch, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
 import { ListingCard } from '@/components/cards';

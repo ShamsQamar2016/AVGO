@@ -1,6 +1,6 @@
 'use client';
 
-import type { MediaDto } from '@garago/shared';
+import type { MediaDto } from '@avgo/shared';
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 import { cx } from './ui';

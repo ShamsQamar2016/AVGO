@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { MediaDto } from '@garago/shared';
+import type { MediaDto } from '@avgo/shared';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLang } from '@/lib/i18n';

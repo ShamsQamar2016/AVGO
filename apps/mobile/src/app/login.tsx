@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatPhone, normalizePhone } from '@garago/shared';
+import { formatPhone, normalizePhone } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
@@ -250,7 +250,7 @@ export default function LoginScreen() {
 
         <View style={styles.secure}>
           <Ionicons name="shield-checkmark-outline" size={14} color={colors.slate400} />
-          <T variant="caption">Garago</T>
+          <T variant="caption">AVGO</T>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

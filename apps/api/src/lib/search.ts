@@ -7,7 +7,7 @@ import {
   normalizeForSearch,
   parseQuery,
   type ParsedQuery,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { sql, type AnyColumn, type SQL } from 'drizzle-orm';
 
 /**

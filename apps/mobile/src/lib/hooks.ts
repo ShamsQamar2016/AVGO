@@ -1,4 +1,4 @@
-import type { Paginated } from '@garago/shared';
+import type { Paginated } from '@avgo/shared';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react';
 

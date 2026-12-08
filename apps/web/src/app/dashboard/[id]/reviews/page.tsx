@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, type ReviewDto } from '@garago/shared';
+import { formatDateTime, type ReviewDto } from '@avgo/shared';
 import { MessageSquareText, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useFeedback } from '@/components/client-ui';

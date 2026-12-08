@@ -9,7 +9,7 @@ import {
   SERVICE_CATEGORIES,
   findMake,
   localize,
-} from '@garago/shared';
+} from '@avgo/shared';
 import type { SelectHTMLAttributes } from 'react';
 import { useLang } from '@/lib/i18n';
 import { cx } from './ui';

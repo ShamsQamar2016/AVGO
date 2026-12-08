@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, formatPhone, formatPrice, type OrderDto, type OrderStatus } from '@garago/shared';
+import { formatDateTime, formatPhone, formatPrice, type OrderDto, type OrderStatus } from '@avgo/shared';
 import { MapPin, Package, PackageX, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

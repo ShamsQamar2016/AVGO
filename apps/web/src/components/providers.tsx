@@ -1,6 +1,6 @@
 'use client';
 
-import type { Lang } from '@garago/shared';
+import type { Lang } from '@avgo/shared';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/lib/auth';
 import { LangProvider } from '@/lib/i18n';

@@ -11,7 +11,7 @@ import {
   localize,
   type BusinessDto,
   type ListingDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { BadgeCheck, MapPin, Package, Star, Store } from 'lucide-react';
 import Link from 'next/link';
 import { fullAddress } from '@/lib/format';

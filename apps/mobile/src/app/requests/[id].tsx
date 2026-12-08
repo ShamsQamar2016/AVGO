@@ -9,7 +9,7 @@ import {
   type Condition,
   type OfferDto,
   type PartRequestDetailDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';

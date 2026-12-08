@@ -96,7 +96,7 @@ html:not([data-tg='1']) .only-in-tg {
 }
 
 /* Leaflet markers drawn with CSS (no image assets). */
-.garago-pin {
+.avgo-pin {
   width: 28px;
   height: 28px;
   border-radius: 50% 50% 50% 0;

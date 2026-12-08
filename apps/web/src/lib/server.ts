@@ -1,4 +1,4 @@
-import { createApiClient, createT, detectLang, isLang, type Lang } from '@garago/shared';
+import { createApiClient, createT, detectLang, isLang, type Lang } from '@avgo/shared';
 import { cookies, headers } from 'next/headers';
 import { LANG_COOKIE } from './constants';
 

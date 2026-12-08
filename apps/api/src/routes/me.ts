@@ -1,4 +1,4 @@
-import { paginationSchema, updateMeSchema, vehicleSchema } from '@garago/shared';
+import { paginationSchema, updateMeSchema, vehicleSchema } from '@avgo/shared';
 import { and, asc, count, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';

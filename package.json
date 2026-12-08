@@ -1,22 +1,22 @@
 {
-  "name": "garago",
+  "name": "avgo",
   "version": "0.1.0",
   "private": true,
-  "description": "Garago \u2014 avtoservislar, ehtiyot qismlar va ustalar uchun yagona platforma",
+  "description": "AVGO \u2014 avtoservislar, ehtiyot qismlar va ustalar uchun yagona platforma",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev -w @garago/api",
-    "dev:web": "npm run dev -w @garago/web",
-    "dev:mobile": "npm run start -w @garago/mobile",
-    "db:migrate": "npm run db:migrate -w @garago/api",
-    "db:seed": "npm run db:seed -w @garago/api",
-    "db:reindex": "npm run db:reindex -w @garago/api",
+    "dev:api": "npm run dev -w @avgo/api",
+    "dev:web": "npm run dev -w @avgo/web",
+    "dev:mobile": "npm run start -w @avgo/mobile",
+    "db:migrate": "npm run db:migrate -w @avgo/api",
+    "db:seed": "npm run db:seed -w @avgo/api",
+    "db:reindex": "npm run db:reindex -w @avgo/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build -w @garago/api && npm run build -w @garago/web"
+    "build": "npm run build -w @avgo/api && npm run build -w @avgo/web"
   },
   "engines": {
     "node": ">=22"

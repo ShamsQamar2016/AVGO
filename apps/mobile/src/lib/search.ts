@@ -1,4 +1,4 @@
-import type { AiSearchResponse, Condition } from '@garago/shared';
+import type { AiSearchResponse, Condition } from '@avgo/shared';
 
 /** Filters of the parts tab; they live in the route params so a search from anywhere can set them. */
 export interface PartsFilters {

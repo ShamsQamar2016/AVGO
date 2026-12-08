@@ -1,6 +1,6 @@
 'use client';
 
-import type { MediaDto } from '@garago/shared';
+import type { MediaDto } from '@avgo/shared';
 import { Camera, ImagePlus, Loader2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { api } from '@/lib/api';

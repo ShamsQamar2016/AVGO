@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice, type CompatDto, type Condition, type ListingCreateInput, type MediaDto } from '@garago/shared';
+import { formatPrice, type CompatDto, type Condition, type ListingCreateInput, type MediaDto } from '@avgo/shared';
 import { Plus, TrendingUp, X } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '@/lib/api';
@@ -64,7 +64,7 @@ export function ListingForm({
   const [newCar, setNewCar] = useState<CompatDto>({ makeSlug: '', modelSlug: null, yearFrom: null, yearTo: null });
   const set = <K extends keyof ListingFormState>(key: K, value: ListingFormState[K]) => setV((prev) => ({ ...prev, [key]: value }));
 
-  // What similar parts cost on Garago right now: helps the seller price quickly.
+  // What similar parts cost on AVGO right now: helps the seller price quickly.
   const statsKey = useDebounced(`${v.categorySlug}|${v.compat[0]?.makeSlug ?? ''}|${v.compat[0]?.modelSlug ?? ''}`, 400);
   const stats = useLoad(
     () => {

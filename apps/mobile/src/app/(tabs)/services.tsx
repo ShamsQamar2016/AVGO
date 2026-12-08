@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { POPULAR_SERVICE_SLUGS, SERVICE_CATEGORIES, localize } from '@garago/shared';
+import { POPULAR_SERVICE_SLUGS, SERVICE_CATEGORIES, localize } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';

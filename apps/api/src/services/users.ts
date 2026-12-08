@@ -1,4 +1,4 @@
-import { detectLang } from '@garago/shared';
+import { detectLang } from '@avgo/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../db';
 import {

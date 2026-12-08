@@ -9,7 +9,7 @@ import {
   type BusinessCreateInput,
   type MediaDto,
   type WorkingHours,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { LocateFixed } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLang } from '@/lib/i18n';

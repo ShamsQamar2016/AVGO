@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { normalizePhone } from '@garago/shared';
+import { normalizePhone } from '@avgo/shared';
 
 function bool(value: string | undefined, fallback: boolean): boolean {
   if (value === undefined || value === '') return fallback;
@@ -17,7 +17,7 @@ export interface Config {
   host: string;
   databaseUrl: string;
   jwtSecret: string;
-  /** Public origin of the site, e.g. https://garago.uz — used in links sent by the bot. */
+  /** Public origin of the site, e.g. https://avgo.uz — used in links sent by the bot. */
   publicUrl: string;
   /** Telegram Mini App URL (defaults to publicUrl). */
   webAppUrl: string;
@@ -75,7 +75,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     env: nodeEnv,
     port: int(env.PORT, 4000),
     host: env.HOST ?? '0.0.0.0',
-    databaseUrl: env.DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago',
+    databaseUrl: env.DATABASE_URL ?? 'postgresql://avgo:avgo@localhost:5432/avgo',
     jwtSecret,
     publicUrl,
     webAppUrl: (env.WEBAPP_URL ?? publicUrl).replace(/\/$/, ''),
@@ -92,7 +92,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       eskizEmail: env.ESKIZ_EMAIL ?? '',
       eskizPassword: env.ESKIZ_PASSWORD ?? '',
       eskizFrom: env.ESKIZ_FROM ?? '4546',
-      template: env.SMS_TEMPLATE || 'Garago: tasdiqlash kodi {code}. Kodni hech kimga bermang.',
+      template: env.SMS_TEMPLATE || 'AVGO: tasdiqlash kodi {code}. Kodni hech kimga bermang.',
     },
     ai: {
       enabled: bool(env.AI_ENABLED, !!env.ANTHROPIC_API_KEY),

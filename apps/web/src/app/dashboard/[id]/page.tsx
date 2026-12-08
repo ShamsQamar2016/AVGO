@@ -1,6 +1,6 @@
 'use client';
 
-import { formatRating } from '@garago/shared';
+import { formatRating } from '@avgo/shared';
 import { CalendarCheck, Camera, ClipboardList, Eye, Package, ShoppingBag, Star, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Alert, Card, LinkButton, Spinner } from '@/components/ui';

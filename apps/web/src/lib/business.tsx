@@ -1,6 +1,6 @@
 'use client';
 
-import type { BusinessDetailDto } from '@garago/shared';
+import type { BusinessDetailDto } from '@avgo/shared';
 import { createContext, useContext } from 'react';
 
 interface BusinessContextValue {

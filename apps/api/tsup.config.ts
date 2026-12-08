@@ -10,5 +10,5 @@ export default defineConfig({
   sourcemap: true,
   splitting: true,
   // The shared workspace package is TypeScript source, so it is bundled; npm deps stay external.
-  noExternal: ['@garago/shared'],
+  noExternal: ['@avgo/shared'],
 });

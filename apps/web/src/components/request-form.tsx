@@ -1,6 +1,6 @@
 'use client';
 
-import type { MediaDto } from '@garago/shared';
+import type { MediaDto } from '@avgo/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';

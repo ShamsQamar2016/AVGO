@@ -1,6 +1,6 @@
 'use client';
 
-import { findRegion, formatDateTime, localize, type PartRequestDto } from '@garago/shared';
+import { findRegion, formatDateTime, localize, type PartRequestDto } from '@avgo/shared';
 import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { useLang } from '@/lib/i18n';

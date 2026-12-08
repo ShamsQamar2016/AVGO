@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatPrice, type CompatDto, type Condition, type ListingCreateInput, type MediaDto } from '@garago/shared';
+import { formatPrice, type CompatDto, type Condition, type ListingCreateInput, type MediaDto } from '@avgo/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { api } from '@/lib/api';
@@ -75,7 +75,7 @@ export function ListingForm({
   const [newCar, setNewCar] = useState<CompatDto>(NO_CAR);
   const set = <K extends keyof ListingFormState>(key: K, value: ListingFormState[K]) => setV((prev) => ({ ...prev, [key]: value }));
 
-  // What similar parts cost on Garago right now: helps the seller price quickly.
+  // What similar parts cost on AVGO right now: helps the seller price quickly.
   const statsKey = useDebounced(`${v.categorySlug}|${v.compat[0]?.makeSlug ?? ''}|${v.compat[0]?.modelSlug ?? ''}`, 400);
   const stats = useLoad(
     () => {

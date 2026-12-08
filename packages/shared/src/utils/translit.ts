@@ -56,7 +56,7 @@ const LAT_TO_CYR: Record<string, string> = {
 
 /** Words that must stay in Latin script inside Cyrillic UI text. */
 const PROTECTED_WORDS = [
-  'Garago', 'Telegram', 'AI', 'SMS', 'VIN', 'OEM', 'Click', 'Payme', 'Uzum', 'Google', 'Yandex',
+  'AVGO', 'Telegram', 'AI', 'SMS', 'VIN', 'OEM', 'Click', 'Payme', 'Uzum', 'Google', 'Yandex',
   'Android', 'iOS', 'App Store', 'Google Play', 'PDF', 'ID', 'JPG', 'PNG', 'WEBP', 'HEIC', 'MB',
   'Start', 'Mini App', 'Cobalt', 'Nexia', 'Gentra', 'Spark', 'Malibu', 'Damas',
 ];

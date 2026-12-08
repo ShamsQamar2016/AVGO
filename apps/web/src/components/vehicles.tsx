@@ -1,6 +1,6 @@
 'use client';
 
-import type { VehicleDto } from '@garago/shared';
+import type { VehicleDto } from '@avgo/shared';
 import { Car, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '@/lib/api';

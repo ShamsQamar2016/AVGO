@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, type NotificationDto } from '@garago/shared';
+import { formatDateTime, type NotificationDto } from '@avgo/shared';
 import { BellOff, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';

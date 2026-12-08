@@ -8,15 +8,15 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://garago.uz",
-        "EXPO_PUBLIC_WEB_URL": "https://garago.uz"
+        "EXPO_PUBLIC_API_URL": "https://avgo.uz",
+        "EXPO_PUBLIC_WEB_URL": "https://avgo.uz"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://garago.uz",
-        "EXPO_PUBLIC_WEB_URL": "https://garago.uz"
+        "EXPO_PUBLIC_API_URL": "https://avgo.uz",
+        "EXPO_PUBLIC_WEB_URL": "https://avgo.uz"
       }
     }
   },

@@ -30,7 +30,7 @@ export function Header() {
   return (
     <header className="hide-in-tg sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:h-16 sm:px-6">
-        <Link href="/" className="shrink-0" aria-label="Garago">
+        <Link href="/" className="shrink-0" aria-label="AVGO">
           <Logo />
         </Link>
         <nav className="ml-4 hidden items-center gap-1 md:flex">

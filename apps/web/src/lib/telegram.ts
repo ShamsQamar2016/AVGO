@@ -2,7 +2,7 @@
 
 import { TG_INIT_KEY } from './constants';
 
-/** The parts of window.Telegram.WebApp (telegram-web-app.js) that Garago uses. */
+/** The parts of window.Telegram.WebApp (telegram-web-app.js) that AVGO uses. */
 export interface TelegramWebApp {
   initData: string;
   version: string;

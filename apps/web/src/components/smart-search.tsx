@@ -1,6 +1,6 @@
 'use client';
 
-import { toQueryString, type AiSearchResponse } from '@garago/shared';
+import { toQueryString, type AiSearchResponse } from '@avgo/shared';
 import { Loader2, Search, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

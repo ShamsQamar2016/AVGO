@@ -1,4 +1,4 @@
-import { detectLang, errorMessage, isLang, normalizePhone, translate, type I18nKey, type Lang } from '@garago/shared';
+import { detectLang, errorMessage, isLang, normalizePhone, translate, type I18nKey, type Lang } from '@avgo/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { Bot, GrammyError, InlineKeyboard, Keyboard, webhookCallback, type Context } from 'grammy';
@@ -18,7 +18,7 @@ export interface TelegramBot {
 }
 
 /**
- * The Garago bot: opens the Mini App, confirms website logins ("/start login_<token>")
+ * The AVGO bot: opens the Mini App, confirms website logins ("/start login_<token>")
  * and stores the phone number a user shares. Notifications go out through `sender`.
  */
 export function createTelegramBot(ctx: AppContext): TelegramBot {
@@ -161,14 +161,14 @@ export function createTelegramBot(ctx: AppContext): TelegramBot {
   async function configureBot() {
     await bot.api
       .setMyCommands([
-        { command: 'start', description: 'Garago' },
+        { command: 'start', description: 'AVGO' },
         { command: 'phone', description: 'Telefon / Телефон' },
         { command: 'help', description: 'Yordam / Помощь' },
       ])
       .catch((err: unknown) => log.warn({ err }, 'setMyCommands failed'));
     if (webAppHttps) {
       await bot.api
-        .setChatMenuButton({ menu_button: { type: 'web_app', text: 'Garago', web_app: { url: config.webAppUrl } } })
+        .setChatMenuButton({ menu_button: { type: 'web_app', text: 'AVGO', web_app: { url: config.webAppUrl } } })
         .catch((err: unknown) => log.warn({ err }, 'setChatMenuButton failed'));
     }
   }

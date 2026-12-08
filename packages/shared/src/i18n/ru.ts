@@ -1,7 +1,7 @@
 import type { Dictionary } from './uz';
 
 export const ru: Dictionary = {
-  'app.name': 'Garago',
+  'app.name': 'AVGO',
   'app.tagline': 'Автосервисы, запчасти и мастера — в одном месте',
 
   'nav.home': 'Главная',
@@ -233,7 +233,7 @@ export const ru: Dictionary = {
   'offer.status.rejected': 'Отклонено',
   'offer.status.withdrawn': 'Отозвано',
 
-  'auth.title': 'Вход в Garago',
+  'auth.title': 'Вход в AVGO',
   'auth.subtitle': 'Войдите по номеру телефона или через Telegram',
   'auth.phone': 'Ваш номер телефона',
   'auth.sendCode': 'Получить код',
@@ -349,7 +349,7 @@ export const ru: Dictionary = {
   'ai.foundServices': 'Подходящие сервисы',
   'ai.disclaimer': 'Совет AI ориентировочный. Точный диагноз поставит мастер.',
   'ai.newChat': 'Новый диалог',
-  'ai.welcome': 'Здравствуйте! Я AI помощник Garago. Опишите проблему с автомобилем или нужную запчасть — я подберу варианты.',
+  'ai.welcome': 'Здравствуйте! Я AI помощник AVGO. Опишите проблему с автомобилем или нужную запчасть — я подберу варианты.',
 
   'review.write': 'Написать отзыв',
   'review.thanks': 'Спасибо за отзыв!',
@@ -377,8 +377,8 @@ export const ru: Dictionary = {
   'notif.open': 'Открыть',
   'notif.empty': 'Уведомлений нет',
 
-  'bot.welcome': 'Здравствуйте! Garago — платформа автосервисов, запчастей и мастеров.\n\n🔧 Найдите сервис и запишитесь\n🛒 Найдите запчасть или оставьте запрос\n🤖 Получите совет от AI помощника\n\nОткройте приложение кнопкой ниже.',
-  'bot.open': 'Открыть Garago',
+  'bot.welcome': 'Здравствуйте! AVGO — платформа автосервисов, запчастей и мастеров.\n\n🔧 Найдите сервис и запишитесь\n🛒 Найдите запчасть или оставьте запрос\n🤖 Получите совет от AI помощника\n\nОткройте приложение кнопкой ниже.',
+  'bot.open': 'Открыть AVGO',
   'bot.sharePhone': '📱 Поделиться номером',
   'bot.sharePhoneText': 'Подключите номер телефона для уведомлений и звонков:',
   'bot.phoneSaved': 'Спасибо! Номер телефона сохранён.',
@@ -386,8 +386,8 @@ export const ru: Dictionary = {
   'bot.phoneNotOwn': 'Пожалуйста, отправьте свой номер.',
   'bot.loginConfirmed': '✅ Вход подтверждён. Вернитесь в браузер или приложение.',
   'bot.loginExpired': 'Ссылка устарела. Попробуйте снова на сайте.',
-  'bot.help': 'Чтобы пользоваться Garago, нажмите кнопку «Открыть Garago» ниже. Если есть вопросы — пишите сюда.',
-  'bot.loginConfirmQuestion': 'Подтвердить вход в Garago?\n\nЕсли вход начали не вы, нажмите «Отмена».',
+  'bot.help': 'Чтобы пользоваться AVGO, нажмите кнопку «Открыть AVGO» ниже. Если есть вопросы — пишите сюда.',
+  'bot.loginConfirmQuestion': 'Подтвердить вход в AVGO?\n\nЕсли вход начали не вы, нажмите «Отмена».',
   'bot.loginConfirmButton': '✅ Подтвердить',
   'bot.loginCancelButton': '❌ Отмена',
   'bot.loginCancelled': 'Вход отменён.',

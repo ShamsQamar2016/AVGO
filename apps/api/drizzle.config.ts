@@ -5,6 +5,6 @@ export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgresql://garago:garago@localhost:5432/garago',
+    url: process.env.DATABASE_URL ?? 'postgresql://avgo:avgo@localhost:5432/avgo',
   },
 });

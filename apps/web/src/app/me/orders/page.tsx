@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateTime, formatPrice, type OrderDto } from '@garago/shared';
+import { formatDateTime, formatPrice, type OrderDto } from '@avgo/shared';
 import { Package, PackageX, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';

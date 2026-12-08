@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { findRegion, normalizePhone, type MediaDto } from '@garago/shared';
+import { findRegion, normalizePhone, type MediaDto } from '@avgo/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -135,7 +135,7 @@ function NewBusiness() {
             </View>
           </Field>
           <Field label={t('biz.name')}>
-            <Input value={v.name} onChangeText={(text) => set('name', text)} maxLength={80} placeholder="Garago Servis" />
+            <Input value={v.name} onChangeText={(text) => set('name', text)} maxLength={80} placeholder="Usta Avto Servis" />
           </Field>
           <Field label={t('common.phone')}>
             <View style={styles.phoneBox}>

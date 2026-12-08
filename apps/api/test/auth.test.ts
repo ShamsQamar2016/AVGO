@@ -5,8 +5,8 @@ import { createTelegramBot, type TelegramBot } from '../src/services/telegram';
 import { signInitData, validateInitData } from '../src/services/telegram-auth';
 import { client, createTestApp, createUser, nextPhone, type TestApp } from './helpers';
 
-const BOT_TOKEN = '123456:TEST-token-for-garago';
-const TG_ENV = { TELEGRAM_BOT_TOKEN: BOT_TOKEN, TELEGRAM_BOT_USERNAME: '@garago_test_bot', TELEGRAM_MODE: 'off' };
+const BOT_TOKEN = '123456:TEST-token-for-avgo';
+const TG_ENV = { TELEGRAM_BOT_TOKEN: BOT_TOKEN, TELEGRAM_BOT_USERNAME: '@avgo_test_bot', TELEGRAM_MODE: 'off' };
 
 let t: TestApp;
 let api: ReturnType<typeof client>;
@@ -226,8 +226,8 @@ describe('website login through the bot', () => {
     tg.bot.botInfo = {
       id: 1,
       is_bot: true,
-      first_name: 'Garago',
-      username: 'garago_test_bot',
+      first_name: 'AVGO',
+      username: 'avgo_test_bot',
       can_join_groups: false,
       can_read_all_group_messages: false,
       supports_inline_queries: false,
@@ -268,7 +268,7 @@ describe('website login through the bot', () => {
   it('asks first, then confirms the login and hands the session out once', async () => {
     const link = await api('POST', '/auth/telegram/link');
     expect(link.status).toBe(200);
-    expect(link.body.url).toBe(`https://t.me/garago_test_bot?start=login_${link.body.token}`);
+    expect(link.body.url).toBe(`https://t.me/avgo_test_bot?start=login_${link.body.token}`);
     expect((await api('GET', `/auth/telegram/link/${link.body.token}`)).body.status).toBe('pending');
 
     calls.length = 0;

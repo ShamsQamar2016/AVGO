@@ -1,4 +1,4 @@
-import type { BusinessDto } from '@garago/shared';
+import type { BusinessDto } from '@avgo/shared';
 import { api } from './api';
 import { useAuth } from './auth';
 import { useLoad } from './hooks';

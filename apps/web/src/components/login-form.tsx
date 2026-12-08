@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPhone, normalizePhone } from '@garago/shared';
+import { formatPhone, normalizePhone } from '@avgo/shared';
 import { Loader2, Send, Smartphone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

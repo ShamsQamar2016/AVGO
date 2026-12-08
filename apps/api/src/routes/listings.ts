@@ -1,4 +1,4 @@
-import { listingCreateSchema, listingQuerySchema, listingUpdateSchema, makeSchema, partCategorySchema, type CompatInput } from '@garago/shared';
+import { listingCreateSchema, listingQuerySchema, listingUpdateSchema, makeSchema, partCategorySchema, type CompatInput } from '@avgo/shared';
 import { count, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';

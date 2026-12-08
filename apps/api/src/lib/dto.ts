@@ -16,7 +16,7 @@ import {
   type ReviewDto,
   type UserDto,
   type VehicleDto,
-} from '@garago/shared';
+} from '@avgo/shared';
 import type * as s from '../db/schema';
 import type { MediaRef } from '../db/schema';
 

@@ -9,7 +9,7 @@ const apiUrl = (process.env.API_INTERNAL_URL ?? 'http://localhost:4000').replace
 
 const nextConfig: NextConfig = {
   // The shared package ships TypeScript source.
-  transpilePackages: ['@garago/shared'],
+  transpilePackages: ['@avgo/shared'],
   // Self-contained server bundle for Docker; tracing starts at the monorepo root
   // (npm runs the workspace scripts from apps/web).
   output: 'standalone',

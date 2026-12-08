@@ -1,4 +1,4 @@
-import type { AuthResponse } from '@garago/shared';
+import type { AuthResponse } from '@avgo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 import { api } from './api';

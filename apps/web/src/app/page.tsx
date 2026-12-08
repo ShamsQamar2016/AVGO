@@ -1,4 +1,4 @@
-import { PART_CATEGORIES, POPULAR_SERVICE_SLUGS, findServiceCategory, localize } from '@garago/shared';
+import { PART_CATEGORIES, POPULAR_SERVICE_SLUGS, findServiceCategory, localize } from '@avgo/shared';
 import { ArrowRight, Camera, ClipboardList, Package, Sparkles, Store, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { BusinessCard, ListingCard } from '@/components/cards';

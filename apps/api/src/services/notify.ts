@@ -1,4 +1,4 @@
-import { isLang, translate, type Lang, type TParams } from '@garago/shared';
+import { isLang, translate, type Lang, type TParams } from '@avgo/shared';
 import { inArray } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Db } from '../db';

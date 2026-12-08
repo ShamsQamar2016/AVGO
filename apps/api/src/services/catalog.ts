@@ -1,4 +1,4 @@
-import type { BusinessDto, Condition, ListingDto, ListingStatus, Paginated, PriceStatsDto } from '@garago/shared';
+import type { BusinessDto, Condition, ListingDto, ListingStatus, Paginated, PriceStatsDto } from '@avgo/shared';
 import { and, asc, count, desc, eq, gt, gte, inArray, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../db';
 import { businesses, listingCompat, listings, serviceOfferings } from '../db/schema';

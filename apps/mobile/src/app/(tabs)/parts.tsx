@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { carLabel, findPartCategory, formatPrice, localize, type VehicleDto } from '@garago/shared';
+import { carLabel, findPartCategory, formatPrice, localize, type VehicleDto } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';

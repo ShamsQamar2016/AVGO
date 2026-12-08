@@ -88,7 +88,7 @@ export function client(t: TestApp) {
 
 /** Builds a multipart body with image files for POST /uploads. */
 export function multipart(files: Array<{ name?: string; filename: string; content: Buffer; type?: string }>) {
-  const boundary = `----garago${Math.random().toString(16).slice(2)}`;
+  const boundary = `----avgo${Math.random().toString(16).slice(2)}`;
   const chunks: Buffer[] = [];
   for (const f of files) {
     chunks.push(

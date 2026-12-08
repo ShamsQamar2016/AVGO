@@ -1,6 +1,6 @@
 'use client';
 
-import { findPartCategory, findServiceCategory, localize, toQueryString, type IdentifyResultDto, type MediaDto, type VehicleDto } from '@garago/shared';
+import { findPartCategory, findServiceCategory, localize, toQueryString, type IdentifyResultDto, type MediaDto, type VehicleDto } from '@avgo/shared';
 import { ArrowRight, Camera, ClipboardList, RotateCcw, ScanSearch, Sparkles, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';

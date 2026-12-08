@@ -1,4 +1,4 @@
-import type { WorkingHours } from '@garago/shared';
+import type { WorkingHours } from '@avgo/shared';
 import {
   bigint,
   boolean,

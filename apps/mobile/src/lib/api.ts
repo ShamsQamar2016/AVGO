@@ -1,4 +1,4 @@
-import { createApiClient, DEFAULT_LANG, type Lang } from '@garago/shared';
+import { createApiClient, DEFAULT_LANG, type Lang } from '@avgo/shared';
 import { API_ORIGIN } from './config';
 
 // The providers keep these in sync; the client reads them on every request.

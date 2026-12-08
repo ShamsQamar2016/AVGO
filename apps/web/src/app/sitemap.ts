@@ -1,4 +1,4 @@
-import { createApiClient } from '@garago/shared';
+import { createApiClient } from '@avgo/shared';
 import type { MetadataRoute } from 'next';
 import { apiInternalUrl } from '@/lib/server';
 

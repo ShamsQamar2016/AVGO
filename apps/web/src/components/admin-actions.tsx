@@ -1,6 +1,6 @@
 'use client';
 
-import type { ListingStatus } from '@garago/shared';
+import type { ListingStatus } from '@avgo/shared';
 import { ShieldAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

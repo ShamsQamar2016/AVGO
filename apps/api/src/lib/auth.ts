@@ -1,4 +1,4 @@
-import { detectLang, isLang, type Lang } from '@garago/shared';
+import { detectLang, isLang, type Lang } from '@avgo/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { jwtVerify, SignJWT } from 'jose';

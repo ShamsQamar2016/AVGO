@@ -1,4 +1,4 @@
-import type { AuthResponse, UserDto } from '@garago/shared';
+import type { AuthResponse, UserDto } from '@avgo/shared';
 import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, session } from './api';
@@ -14,7 +14,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const USER_KEY = 'garago_user';
+const USER_KEY = 'avgo_user';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { lang, chosen, ready: langReady, setLang } = useLang();

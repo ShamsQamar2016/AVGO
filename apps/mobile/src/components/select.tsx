@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { normalizeForSearch } from '@garago/shared';
+import { normalizeForSearch } from '@avgo/shared';
 import { useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLang } from '@/lib/i18n';

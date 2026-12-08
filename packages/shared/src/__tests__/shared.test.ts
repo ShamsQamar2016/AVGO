@@ -50,9 +50,9 @@ describe('latinToCyrillic', () => {
 
   it('keeps placeholders, brands and URLs', () => {
     expect(latinToCyrillic("{count} ta e'lon")).toBe('{count} та эълон');
-    expect(latinToCyrillic("Garago'ga kirish")).toBe("Garago'га кириш");
+    expect(latinToCyrillic("AVGO'ga kirish")).toBe("AVGO'га кириш");
     expect(latinToCyrillic('Telegram orqali kirish')).toBe('Telegram орқали кириш');
-    expect(latinToCyrillic('https://t.me/garago_bot')).toBe('https://t.me/garago_bot');
+    expect(latinToCyrillic('https://t.me/avgo_bot')).toBe('https://t.me/avgo_bot');
   });
 });
 
@@ -155,7 +155,7 @@ describe('i18n', () => {
   });
 
   it('leaves no stray Latin letters in Cyrillic texts except protected words', () => {
-    const allowed = /(Garago|Telegram|AI|SMS|VIN|OEM|Click|Payme|Google|Yandex|Android|iOS|PDF|ID|JPG|PNG|WEBP|HEIC|MB|Start|Cobalt|Nexia|Gentra|Mini App|\{[^}]+\})/g;
+    const allowed = /(AVGO|Telegram|AI|SMS|VIN|OEM|Click|Payme|Google|Yandex|Android|iOS|PDF|ID|JPG|PNG|WEBP|HEIC|MB|Start|Cobalt|Nexia|Gentra|Mini App|\{[^}]+\})/g;
     for (const [key, value] of Object.entries(DICTIONARIES['uz-Cyrl'])) {
       const leftover = value.replace(allowed, '').match(/[A-Za-z]/);
       expect(leftover, `${key}: ${value}`).toBeNull();

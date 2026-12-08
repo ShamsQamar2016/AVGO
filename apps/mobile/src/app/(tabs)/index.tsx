@@ -7,7 +7,7 @@ import {
   type BusinessDto,
   type ListingDto,
   type Paginated,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
@@ -70,7 +70,7 @@ export default function HomeScreen() {
       <View style={[styles.hero, { paddingTop: insets.top + 14 }]}>
         <View style={styles.brandRow}>
           <Logo size={34} />
-          <Text style={styles.brand}>Garago</Text>
+          <Text style={styles.brand}>AVGO</Text>
         </View>
         <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
         <SmartSearch examples={[1, 2, 3, 4].map((n) => t(`home.example.${n}` as 'home.example.1'))} />

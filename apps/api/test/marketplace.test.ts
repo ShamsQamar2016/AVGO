@@ -1,4 +1,4 @@
-import { addDays, tashkentDate, tashkentToUtc } from '@garago/shared';
+import { addDays, tashkentDate, tashkentToUtc } from '@avgo/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bookings } from '../src/db/schema';

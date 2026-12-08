@@ -8,7 +8,7 @@ import {
   offerStatusSchema,
   partRequestCreateSchema,
   type Lang,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { and, asc, count, eq, gt, inArray, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatDateTime, type NotificationDto } from '@garago/shared';
+import { formatDateTime, type NotificationDto } from '@avgo/shared';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';

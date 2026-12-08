@@ -1,6 +1,6 @@
 'use client';
 
-import { LANGS, type Lang } from '@garago/shared';
+import { LANGS, type Lang } from '@avgo/shared';
 import { Globe } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';

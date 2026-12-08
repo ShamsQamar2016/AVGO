@@ -11,7 +11,7 @@ import {
   type SlotDto,
   type VehicleDto,
   type WorkingHours,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

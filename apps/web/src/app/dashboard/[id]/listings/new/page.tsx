@@ -1,6 +1,6 @@
 'use client';
 
-import type { ListingDraftDto, MediaDto } from '@garago/shared';
+import type { ListingDraftDto, MediaDto } from '@avgo/shared';
 import { PencilLine, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

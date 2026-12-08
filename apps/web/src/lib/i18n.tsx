@@ -1,6 +1,6 @@
 'use client';
 
-import { createT, errorMessage, type I18nKey, type Lang, type TParams } from '@garago/shared';
+import { createT, errorMessage, type I18nKey, type Lang, type TParams } from '@avgo/shared';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { setApiLang } from './api';

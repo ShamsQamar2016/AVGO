@@ -1,7 +1,7 @@
 import type { Lang } from './constants/localized';
 import type { WorkingHours } from './utils/time';
 
-/** Response shapes of the Garago API (dates are ISO strings). */
+/** Response shapes of the AVGO API (dates are ISO strings). */
 
 export type Condition = 'new' | 'used' | 'refurbished';
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';

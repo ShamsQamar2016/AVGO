@@ -1,4 +1,4 @@
-import { findMake, findPartCategory, findRegion } from '@garago/shared';
+import { findMake, findPartCategory, findRegion } from '@avgo/shared';
 import type { Metadata } from 'next';
 import { RequestForm } from '@/components/request-form';
 import { getServerApi, numParam, param } from '@/lib/server';

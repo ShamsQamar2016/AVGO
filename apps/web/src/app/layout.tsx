@@ -1,4 +1,4 @@
-import { createT } from '@garago/shared';
+import { createT } from '@avgo/shared';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
@@ -13,11 +13,11 @@ import './globals.css';
 export async function generateMetadata(): Promise<Metadata> {
   const t = createT(await getLang());
   return {
-    title: { default: `Garago — ${t('app.tagline')}`, template: '%s · Garago' },
+    title: { default: `AVGO — ${t('app.tagline')}`, template: '%s · AVGO' },
     description: t('home.heroSubtitle'),
-    applicationName: 'Garago',
+    applicationName: 'AVGO',
     manifest: '/manifest.webmanifest',
-    openGraph: { siteName: 'Garago', type: 'website', title: 'Garago', description: t('app.tagline') },
+    openGraph: { siteName: 'AVGO', type: 'website', title: 'AVGO', description: t('app.tagline') },
   };
 }
 

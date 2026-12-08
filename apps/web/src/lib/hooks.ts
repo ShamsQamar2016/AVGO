@@ -1,6 +1,6 @@
 'use client';
 
-import type { Paginated } from '@garago/shared';
+import type { Paginated } from '@avgo/shared';
 import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react';
 
 interface LoadState<T> {

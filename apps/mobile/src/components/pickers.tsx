@@ -8,7 +8,7 @@ import {
   findMake,
   localize,
   type Condition,
-} from '@garago/shared';
+} from '@avgo/shared';
 import { useMemo, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLang } from '@/lib/i18n';

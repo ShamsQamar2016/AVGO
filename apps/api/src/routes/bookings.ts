@@ -1,4 +1,4 @@
-import { bookingCreateSchema, bookingStatusSchema, formatDateTime, maskPhone, tashkentDate, translate, type BookingStatus } from '@garago/shared';
+import { bookingCreateSchema, bookingStatusSchema, formatDateTime, maskPhone, tashkentDate, translate, type BookingStatus } from '@avgo/shared';
 import { and, eq, gt, inArray, lt } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';

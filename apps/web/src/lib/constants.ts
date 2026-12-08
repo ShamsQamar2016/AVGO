@@ -1,8 +1,8 @@
 /** Shared between server and client code. */
-export const LANG_COOKIE = 'garago_lang';
-export const TOKEN_KEY = 'garago_token';
+export const LANG_COOKIE = 'avgo_lang';
+export const TOKEN_KEY = 'avgo_token';
 /** sessionStorage key holding the Telegram Mini App initData captured at launch. */
-export const TG_INIT_KEY = 'garago_tg_init';
+export const TG_INIT_KEY = 'avgo_tg_init';
 
 /**
  * Runs before React: remembers the Telegram Mini App launch data (it is only in the first URL's hash)

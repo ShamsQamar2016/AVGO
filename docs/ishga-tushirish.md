@@ -1,21 +1,19 @@
-# Garago'ni ishga tushirish: birgalikda bajariladigan qadamlar
+# AVGO'ni ishga tushirish: birgalikda bajariladigan qadamlar
 
 Kod tayyor va sinovdan o'tgan. Quyidagilar sizning hisoblaringiz, to'lovlaringiz yoki tasdig'ingizni
 talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyingisiga kerak bo'ladi.
 
 ## 1. GitHub repozitoriy
 
-- [ ] GitHub'da **private** repozitoriy yarating (masalan `garago`), README'siz, bo'sh holda.
-- [ ] Kodni yuklaymiz:
-  ```bash
-  git remote add origin git@github.com:<login>/garago.git
-  git push -u origin main
-  ```
+- [x] Repozitoriy: [github.com/ShamsQamar2016/AVGO](https://github.com/ShamsQamar2016/AVGO), kod `main` tarmog'ida.
+- [ ] Repozitoriy hozir **public**: kodni hamma ko'ra oladi (maxfiy kalitlar kodda yo'q, ular faqat serverdagi
+  `.env` faylida turadi). Yopiq qilish uchun: Settings → General → Danger Zone → Change visibility → Private.
+  Yopiq repozitoriyni serverga olishda GitHub'ga kirish kerak bo'ladi (`gh auth login` yoki deploy key).
 
 ## 2. Domen
 
-- [ ] Domen tanlash va sotib olish (masalan `garago.uz`; band bo'lsa — muqobil variant).
-- [ ] DNS: `A` yozuvi `garago.uz` → server IP, `A` yozuvi `www.garago.uz` → server IP.
+- [ ] Domen tanlash va sotib olish (masalan `avgo.uz`; band bo'lsa — muqobil variant).
+- [ ] DNS: `A` yozuvi `avgo.uz` → server IP, `A` yozuvi `www.avgo.uz` → server IP.
 - [ ] Domen boshqacha bo'lsa: `.env` dagi `DOMAIN` va `apps/mobile/eas.json` dagi manzillarni almashtiramiz.
 
 ## 3. Server
@@ -31,7 +29,7 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 
 - [ ] **Anthropic (Claude)**: console.anthropic.com → hisob → to'lov usuli → API Keys → kalit
   `ANTHROPIC_API_KEY` ga. Oylik xarajat limitini (spend limit) qo'yish tavsiya etiladi.
-- [ ] **Telegram bot**: @BotFather → `/newbot` → nomi «Garago», username (masalan `garago_uz_bot`) →
+- [ ] **Telegram bot**: @BotFather → `/newbot` → nomi «AVGO», username (masalan `avgo_uz_bot`) →
   token `TELEGRAM_BOT_TOKEN` ga, username `TELEGRAM_BOT_USERNAME` ga. Bot rasmi uchun
   `apps/mobile/assets/icon.png` (`/setuserpic`), tavsif uchun `/setdescription`.
 - [ ] **Eskiz.uz (SMS)**: ro'yxatdan o'tish, shartnoma, jo'natuvchi nomi, SMS shablonini tasdiqlatish.
@@ -43,9 +41,9 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 ## 5. Ishga tushirish va tekshiruv
 
 - [ ] `docker compose up -d --build`
-- [ ] `https://garago.uz` ochiladi, `https://garago.uz/api/v1/meta` javob beradi.
+- [ ] `https://avgo.uz` ochiladi, `https://avgo.uz/api/v1/meta` javob beradi.
 - [ ] Admin telefoni bilan kirish → `/admin` ochiladi.
-- [ ] Telegram'da botga `/start` → «Garago» tugmasi Mini App'ni ochadi.
+- [ ] Telegram'da botga `/start` → «AVGO» tugmasi Mini App'ni ochadi.
 - [ ] Sinov: biznes qo'shish → admin'da tasdiqlash → rasmdan e'lon → boshqa hisobdan buyurtma va navbat.
 - [ ] Zaxira nusxalar uchun cron (har kuni baza va rasmlar; buyruqlar README'da).
 
