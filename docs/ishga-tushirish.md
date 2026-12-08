@@ -6,9 +6,11 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 ## 1. GitHub repozitoriy
 
 - [x] Repozitoriy: [github.com/ShamsQamar2016/AVGO](https://github.com/ShamsQamar2016/AVGO), kod `main` tarmog'ida.
-- [ ] Repozitoriy hozir **public**: kodni hamma ko'ra oladi (maxfiy kalitlar kodda yo'q, ular faqat serverdagi
-  `.env` faylida turadi). Yopiq qilish uchun: Settings → General → Danger Zone → Change visibility → Private.
-  Yopiq repozitoriyni serverga olishda GitHub'ga kirish kerak bo'ladi (`gh auth login` yoki deploy key).
+- [x] Repozitoriy hozircha **ochiq (public)** qoladi: kodni hamma ko'ra oladi. Maxfiy kalitlar kodda yo'q, ular
+  faqat serverdagi `.env` faylida turadi; tarix ham tekshirilgan. Ochiq bo'lgani uchun server kodni
+  parolsiz oladi.
+- [ ] Keyinchalik yopmoqchi bo'lsangiz: Settings → General → Danger Zone → Change visibility → Private.
+  Shundan keyin server `git pull` uchun GitHub'ga kirishi kerak bo'ladi (deploy key), buni birga sozlaymiz.
 
 ## 2. Domen
 
