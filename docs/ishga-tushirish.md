@@ -9,6 +9,10 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - [x] Repozitoriy hozircha **ochiq (public)** qoladi: kodni hamma ko'ra oladi. Maxfiy kalitlar kodda yo'q, ular
   faqat serverdagi `.env` faylida turadi; tarix ham tekshirilgan. Ochiq bo'lgani uchun server kodni
   parolsiz oladi.
+- [x] Har push'da GitHub Actions (CI) turlarni, testlarni, kutubxonalardagi ma'lum zaifliklarni va Docker
+  yig'ilishini tekshiradi; dushanba kunlari ham o'zi ishlaydi. Natija: repozitoriydagi **Actions** bo'limi.
+- [ ] Settings → Code security → **Dependabot alerts** ni yoqish: kutubxonalarda yangi zaiflik topilsa,
+  GitHub pochtaga xabar beradi.
 - [ ] Keyinchalik yopmoqchi bo'lsangiz: Settings → General → Danger Zone → Change visibility → Private.
   Shundan keyin server `git pull` uchun GitHub'ga kirishi kerak bo'ladi (deploy key), buni birga sozlaymiz.
 
@@ -80,6 +84,12 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - [ ] Zaxira: `sudo bash /opt/avgo/deploy/backup.sh` qo'lda bir marta. Hali haqiqiy foydalanuvchilar yo'qligida
   tiklashni ham sinab ko'ramiz: `sudo bash /opt/avgo/deploy/restore.sh` (kunlar ro'yxati) →
   `sudo bash /opt/avgo/deploy/restore.sh KUN`.
+- [ ] **Kuzatuv** (bepul [healthchecks.io](https://healthchecks.io)): hisob ochamiz → Integrations →
+  Telegram'ni ulaymiz → ikkita tekshiruv: «AVGO sayt» (Period 5 minutes, Grace 10 minutes) va «AVGO zaxira»
+  (Period 1 day, Grace 2 hours). Ularning ping manzillari `.env` dagi `MONITOR_PING_URL` va
+  `BACKUP_PING_URL` ga, keyin `sudo bash /opt/avgo/deploy/monitor.sh` «Hammasi joyida» deydi va
+  Healthchecks'da tekshiruv yashil bo'ladi. Shundan keyin sayt ishlamay qolsa, disk to'lsa yoki tungi zaxira
+  bo'lmasa, Telegram'ga xabar keladi.
 
 ## 7. Mobil ilova do'konlarga
 
@@ -104,3 +114,5 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - Biznes egalari uchun qisqa video-qo'llanma va birinchi 20–30 servis/do'konni qo'lda qo'shish.
 - Analitika (masalan Yandex Metrica) va xatolar monitoringi: qo'shilsa, maxfiylik siyosatiga ham yozamiz.
 - Push-bildirishnomalar mobil ilovada (Expo Notifications).
+- Foydalanuvchilar ko'paygach: zaxiralarning shifrlangan nusxasini O'zbekistondagi boshqa serverga yoki
+  provayderning alohida xotirasiga ham yuborish (muddati yana 30 kundan oshmasin).

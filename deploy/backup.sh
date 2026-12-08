@@ -2,22 +2,40 @@
 # Daily backup of the database and the uploaded photos, run on the server.
 #
 #   sudo bash deploy/backup.sh
-#   sudo crontab -e   ->   30 3 * * * bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1
+#
+# deploy/setup-server.sh makes cron run it every night:
+#   30 3 * * * root bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1
 #
 # Each run writes BACKUP_DIR/db-DATE.sql.gz (a compressed SQL dump) and BACKUP_DIR/uploads-DATE/
 # (a copy of the photos in which unchanged files are hard links to the previous copy, so a day
-# costs only its new photos). Copies older than KEEP_DAYS are deleted: the privacy policy promises
-# that deleted data leaves the backups within 30 days, so KEEP_DAYS may not exceed 30.
+# costs only its new photos). Copies older than KEEP_DAYS (BACKUP_KEEP_DAYS in .env, default 14)
+# are deleted: the privacy policy promises that deleted data leaves the backups within 30 days,
+# so it may not exceed 30. With BACKUP_PING_URL in .env, Healthchecks.io hears about every run
+# and alerts by Telegram or e-mail when one fails or none comes.
 # Restore with deploy/restore.sh. Needs rsync (apt install rsync).
 # Messages are in Uzbek: the server's owner reads them.
 set -euo pipefail
 
 DIR="$(realpath -m "${BACKUP_DIR:-/var/backups/avgo}")"
-KEEP_DAYS="${KEEP_DAYS:-14}"
 cd "$(dirname "$0")/.."
 
+get_env() { if [[ -f .env ]]; then awk -v key="$1" 'index($0, key "=") == 1 { print substr($0, length(key) + 2); exit }' .env; fi; }
+KEEP_DAYS="${KEEP_DAYS:-$(get_env BACKUP_KEEP_DAYS)}"
+KEEP_DAYS="${KEEP_DAYS:-14}"
+PING_URL="$(get_env BACKUP_PING_URL)"
+
+report() { # $1: "" for done, "/fail" for failed; $2: the text Healthchecks keeps
+  [[ -n "$PING_URL" ]] || return 0
+  curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "$2" "$PING_URL$1" || echo "Healthchecks'ga xabar yuborilmadi." >&2
+}
+on_exit() {
+  local code=$?
+  ((code == 0)) || report /fail "Zaxira xato bilan tugadi (kod $code), jurnal: /var/log/avgo-backup.log"
+}
+trap on_exit EXIT
+
 if ! [[ "$KEEP_DAYS" =~ ^[0-9]{1,3}$ ]] || ((10#$KEEP_DAYS < 1 || 10#$KEEP_DAYS > 30)); then
-  echo "KEEP_DAYS 1 dan 30 gacha bo'lishi kerak: maxfiylik siyosatida ko'pi bilan 30 kun va'da qilingan." >&2
+  echo "BACKUP_KEEP_DAYS 1 dan 30 gacha bo'lishi kerak: maxfiylik siyosatida ko'pi bilan 30 kun va'da qilingan." >&2
   exit 1
 fi
 command -v rsync > /dev/null || { echo "rsync o'rnatilmagan: apt install rsync" >&2; exit 1; }
@@ -53,4 +71,6 @@ for path in "$DIR"/db-????-??-??.sql.gz "$DIR"/uploads-????-??-??; do
   if [[ ! "$day" > "$CUTOFF" ]]; then rm -rf "$path"; fi
 done
 
-echo "$(date '+%F %T') zaxira tayyor ($DAY): $DIR da jami $(du -sh "$DIR" | cut -f1), $KEEP_DAYS kun saqlanadi"
+summary="$(date '+%F %T') zaxira tayyor ($DAY): $DIR da jami $(du -sh "$DIR" | cut -f1), $KEEP_DAYS kun saqlanadi"
+echo "$summary"
+report "" "$summary"

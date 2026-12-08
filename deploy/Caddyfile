@@ -2,8 +2,9 @@
 {$DOMAIN} {
 	encode zstd gzip
 
-	# API, uploaded photos and the Telegram webhook go to the API server.
-	@api path /api/* /uploads/* /telegram/*
+	# API, uploaded photos, the Telegram webhook and the health check (API and database, for
+	# deploy/monitor.sh) go to the API server.
+	@api path /api/* /uploads/* /telegram/* /health
 	handle @api {
 		reverse_proxy api:4000
 	}

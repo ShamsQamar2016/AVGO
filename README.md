@@ -34,7 +34,7 @@ apps/api         API: Fastify, PostgreSQL (Drizzle), Claude AI, Telegram bot, SM
 apps/web         Veb-sayt va Telegram Mini App (Next.js)
 apps/mobile      Mobil ilova (Expo / React Native)
 packages/shared  Umumiy turlar, tekshiruv sxemalari, tarjimalar (o'zbek/rus), avto katalog
-deploy/          Caddy (HTTPS) sozlamasi, zaxira va tiklash skriptlari
+deploy/          Caddy (HTTPS) sozlamasi; server o'rnatish, yangilash, zaxira, tiklash va kuzatuv skriptlari
 docs/            Ishga tushirish bo'yicha qadamlar
 ```
 
@@ -82,11 +82,12 @@ sudo bash /opt/avgo/deploy/setup-server.sh
 `deploy/setup-server.sh` domen, admin telefoni va aloqa ma'lumotlarini so'raydi, qolganini o'zi qiladi:
 Toshkent vaqti, Docker, rsync, firewall (faqat SSH, HTTP, HTTPS), avtomatik xavfsizlik yangilanishlari
 (kerak bo'lsa tunda 04:30 da qayta yuklash), 2 GB swap, tasodifiy maxfiy kalitlar bilan `.env`, har kuni
-03:30 da zaxira va `docker compose up -d --build`. Qayta ishga tushirish xavfsiz: bor `.env` ga tegmaydi.
+03:30 da zaxira, har 5 daqiqada kuzatuv va `docker compose up -d --build`. Qayta ishga tushirish xavfsiz:
+bor `.env` ga tegmaydi.
 
-Shundan keyin `https://DOMEN` ishlaydi: Caddy HTTPS sertifikatini o'zi oladi, `/api`, `/uploads` va
-`/telegram` so'rovlarini API'ga, qolganini saytga yuboradi. Baza migratsiyalari API ishga tushganda
-avtomatik qo'llanadi.
+Shundan keyin `https://DOMEN` ishlaydi: Caddy HTTPS sertifikatini o'zi oladi, `/api`, `/uploads`,
+`/telegram` va `/health` so'rovlarini API'ga, qolganini saytga yuboradi. Baza migratsiyalari API ishga
+tushganda avtomatik qo'llanadi.
 
 | Vazifa | Buyruq |
 |---|---|
@@ -95,11 +96,30 @@ avtomatik qo'llanadi.
 | Sozlamani o'zgartirish | `nano .env`, keyin `docker compose up -d` |
 | Zaxira nusxa qo'lda (baza va rasmlar) | `sudo bash deploy/backup.sh` (har kuni 03:30 da o'zi ishlaydi) |
 | Zaxiradan tiklash | `sudo bash deploy/restore.sh` (kunlar ro'yxati), keyin `sudo bash deploy/restore.sh 2026-12-08` |
+| Sayt va diskni tekshirish | `sudo bash deploy/monitor.sh` (har 5 daqiqada o'zi ishlaydi) |
 | Demo ma'lumot (faqat sinov serverida) | `docker compose exec api node dist/cli/seed.js --allow-production` |
 
 Buyruqlar `/opt/avgo` papkasida bajariladi. Zaxiralar `/var/backups/avgo` da (`BACKUP_DIR`) 14 kun turadi
-(`KEEP_DAYS`, ko'pi bilan 30: maxfiylik siyosatidagi va'da). Rasmlar nusxasida o'zgarmagan fayllar oldingi
-kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy oladi.
+(`.env` dagi `BACKUP_KEEP_DAYS`, ko'pi bilan 30: maxfiylik siyosatidagi va'da). Rasmlar nusxasida
+o'zgarmagan fayllar oldingi kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy
+oladi.
+
+### Kuzatuv va ogohlantirish
+
+`deploy/monitor.sh` har 5 daqiqada `https://DOMEN/health` (API va baza), bosh sahifa va diskni (90% dan
+ortiq to'lsa) tekshiradi va natijani [Healthchecks.io](https://healthchecks.io) ga yuboradi (bepul).
+Muammo bo'lsa yoki xabarlar kelmay qolsa (server o'chgan, internet yo'q), Healthchecks Telegram'ga yoki
+pochtaga yozadi. Tungi zaxira ham o'z natijasini yuboradi. Sozlash: Healthchecks'da ikkita tekshiruv —
+«sayt» (har 5 daqiqa, kutish 10 daqiqa) va «zaxira» (har kuni, kutish 2 soat); ularning ping manzillari
+`.env` dagi `MONITOR_PING_URL` va `BACKUP_PING_URL` ga. Healthchecks'ga shaxsiy ma'lumot yuborilmaydi.
+Muammolar jurnali: `/var/log/avgo-monitor.log`.
+
+### Disk to'lsa
+
+- `docker builder prune -af && docker image prune -af`: eski yig'ish keshi va ishlatilmayotgan obrazlar
+  (sayt ishlashda davom etadi; `update.sh` ham har safar tozalaydi).
+- Zaxiralarni kamroq kun saqlash: `.env` da `BACKUP_KEEP_DAYS=7`, ortiqchasi keyingi tungi zaxirada o'chadi.
+- Bo'lmasa provayderda diskni kattalashtiring.
 
 ### Sozlamalar (`.env`)
 
@@ -116,6 +136,8 @@ kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy o
 | `SMS_TEMPLATE` | SMS matni; Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi shart |
 | `SMS_DEV_MODE` | `true` bo'lsa kod API javobida ko'rinadi — **ochiq serverda doim `false`** |
 | `SMS_DAILY_LIMIT` | Sutkada yuboriladigan SMS kodlar, hamma raqamlar uchun (standart 300). Tugasa, kirish Telegram orqali davom etadi, adminlarga Telegram'da xabar keladi |
+| `BACKUP_KEEP_DAYS` | Zaxiralar necha kun saqlanadi: 1–30 (standart 14) |
+| `MONITOR_PING_URL`, `BACKUP_PING_URL` | Healthchecks.io ping manzillari: sayt va zaxira haqida Telegram'ga ogohlantirish |
 | `ANTHROPIC_API_KEY` | Claude kaliti; bo'lmasa AI o'chiq, qolgan hammasi ishlaydi |
 | `AI_MODEL` | Model (standart: `claude-opus-5-5`) |
 | `AI_HOURLY_LIMIT` | Bir foydalanuvchining soatiga AI so'rovlari (standart 40) |

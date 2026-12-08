@@ -58,7 +58,7 @@ timedatectl set-timezone Asia/Tashkent
 step "Paketlar"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q ca-certificates cron curl git openssl rsync ufw unattended-upgrades
+apt-get install -y -q ca-certificates cron curl git logrotate openssl rsync ufw unattended-upgrades
 
 step "Avtomatik xavfsizlik yangilanishlari"
 cat > /etc/apt/apt.conf.d/20auto-upgrades << 'CONF'
@@ -147,10 +147,21 @@ else
 fi
 DOMAIN="$(get_env DOMAIN)"
 
-step "Har kuni 03:30 da zaxira nusxa"
+step "Zaxira nusxa (har kuni 03:30) va kuzatuv (har 5 daqiqada)"
 printf '%s\n' "30 3 * * * root bash $APP_DIR/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1" > /etc/cron.d/avgo-backup
-chmod 644 /etc/cron.d/avgo-backup
+printf '%s\n' "*/5 * * * * root bash $APP_DIR/deploy/monitor.sh >> /var/log/avgo-monitor.log 2>&1" > /etc/cron.d/avgo-monitor
+chmod 644 /etc/cron.d/avgo-backup /etc/cron.d/avgo-monitor
+cat > /etc/logrotate.d/avgo << 'CONF'
+/var/log/avgo-*.log {
+	monthly
+	rotate 6
+	compress
+	missingok
+	notifempty
+}
+CONF
 echo "Zaxiralar: /var/backups/avgo (jurnal: /var/log/avgo-backup.log)"
+echo "Kuzatuv: deploy/monitor.sh; Telegram'ga xabar uchun .env ga MONITOR_PING_URL va BACKUP_PING_URL (docs/ishga-tushirish.md)"
 
 step "Saytni ishga tushirish"
 if [[ "$(ask "Hozir ishga tushiraymi? Birinchi marta 5–10 daqiqa oladi. [Y/n]: " y)" =~ ^[Nn] ]]; then
@@ -176,5 +187,5 @@ Tayyor. Keyingi qadamlar:
      HTTPS sertifikati DNS ishlagach o'zi olinadi.
   2. Kalitlar (Claude, Telegram, Eskiz): nano $APP_DIR/.env
      keyin: cd $APP_DIR && docker compose up -d
-  3. Tekshirish: https://$DOMAIN
+  3. Tekshirish: https://$DOMAIN va sudo bash $APP_DIR/deploy/monitor.sh
 MSG
