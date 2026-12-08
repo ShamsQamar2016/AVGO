@@ -9,6 +9,7 @@
 # costs only its new photos). Copies older than KEEP_DAYS are deleted: the privacy policy promises
 # that deleted data leaves the backups within 30 days, so KEEP_DAYS may not exceed 30.
 # Restore with deploy/restore.sh. Needs rsync (apt install rsync).
+# Messages are in Uzbek: the server's owner reads them.
 set -euo pipefail
 
 DIR="$(realpath -m "${BACKUP_DIR:-/var/backups/avgo}")"
@@ -16,15 +17,15 @@ KEEP_DAYS="${KEEP_DAYS:-14}"
 cd "$(dirname "$0")/.."
 
 if ! [[ "$KEEP_DAYS" =~ ^[0-9]{1,3}$ ]] || ((10#$KEEP_DAYS < 1 || 10#$KEEP_DAYS > 30)); then
-  echo "KEEP_DAYS must be between 1 and 30 (the privacy policy promises 30 days at most)." >&2
+  echo "KEEP_DAYS 1 dan 30 gacha bo'lishi kerak: maxfiylik siyosatida ko'pi bilan 30 kun va'da qilingan." >&2
   exit 1
 fi
-command -v rsync > /dev/null || { echo "rsync is missing: apt install rsync" >&2; exit 1; }
+command -v rsync > /dev/null || { echo "rsync o'rnatilmagan: apt install rsync" >&2; exit 1; }
 
 umask 077
 mkdir -p "$DIR"
 exec 9> "$DIR/.lock"
-flock -n 9 || { echo "Another backup is running." >&2; exit 1; }
+flock -n 9 || { echo "Boshqa zaxira jarayoni hali ishlayapti." >&2; exit 1; }
 rm -rf "$DIR"/*.part
 
 DAY="$(date +%F)"
@@ -52,4 +53,4 @@ for path in "$DIR"/db-????-??-??.sql.gz "$DIR"/uploads-????-??-??; do
   if [[ ! "$day" > "$CUTOFF" ]]; then rm -rf "$path"; fi
 done
 
-echo "$(date '+%F %T') backup $DAY done: $(du -sh "$DIR" | cut -f1) in $DIR, kept $KEEP_DAYS days"
+echo "$(date '+%F %T') zaxira tayyor ($DAY): $DIR da jami $(du -sh "$DIR" | cut -f1), $KEEP_DAYS kun saqlanadi"

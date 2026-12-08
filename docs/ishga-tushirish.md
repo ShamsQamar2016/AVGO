@@ -23,25 +23,26 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - [ ] VPS **O'zbekistondagi data-markazda** bo'lishi shart: «Shaxsga doir ma'lumotlar to'g'risida»gi Qonunga
   ko'ra fuqarolarning shaxsiy ma'lumotlari O'zbekiston hududidagi serverlarda saqlanadi (maxfiylik
   siyosatida ham shunday yozilgan). Tavsiya: Ubuntu 24.04, 2 vCPU, 4 GB RAM, 40 GB SSD, ochiq IPv4.
-- [ ] Tayyorlash: `timedatectl set-timezone Asia/Tashkent`, Docker (`curl -fsSL https://get.docker.com | sh`)
-  va rsync (`apt install -y rsync`).
-- [ ] 80 va 443 portlar ochiq bo'lsin (22 — faqat SSH uchun).
-- [ ] Kodni `/opt/avgo` ga olish va `.env` ni to'ldirish (`cp .env.example .env`).
-  Maxfiy qiymatlar: `openssl rand -hex 32` (JWT_SECRET), `openssl rand -hex 24` (POSTGRES_PASSWORD,
-  TELEGRAM_WEBHOOK_SECRET).
-- [ ] Aloqa uchun `SUPPORT_EMAIL` va `SUPPORT_PHONE`: ular maxfiylik siyosati va hisobni o'chirish sahifasida
-  ko'rinadi, do'konlar ham aloqa manzilini so'raydi. `support@avgo.uz` kabi manzil uchun domen pochtasi
-  kerak (TuronCloud pochta xizmati yoki Yandex 360); bo'lmasa mavjud pochtangizni yozamiz.
-- [ ] Kunlik zaxira nusxa (baza va rasmlar, `/var/backups/avgo`, 14 kun saqlanadi):
+- [ ] Aloqa uchun email va telefon tayyorlab qo'ying: ular maxfiylik siyosati va hisobni o'chirish
+  sahifasida ko'rinadi, do'konlar ham aloqa manzilini so'raydi. `support@avgo.uz` kabi manzil uchun domen
+  pochtasi kerak (TuronCloud pochta xizmati yoki Yandex 360); bo'lmasa mavjud pochtangizni yozamiz.
+- [ ] Serverga SSH orqali kirib, uchta buyruq:
 
   ```bash
-  echo '30 3 * * * root bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1' | sudo tee /etc/cron.d/avgo-backup
+  apt install -y git
+  git clone https://github.com/ShamsQamar2016/AVGO.git /opt/avgo
+  sudo bash /opt/avgo/deploy/setup-server.sh
   ```
 
-  Maxfiylik siyosatida o'chirilgan ma'lumot zaxiradan 30 kun ichida yo'qolishi va'da qilingan, shuning uchun
-  saqlash muddati 30 kundan oshmaydi (skript bunga yo'l qo'ymaydi). Provayderda server zaxirasi (snapshot)
-  xizmati bo'lsa, uni ham yoqamiz: server butunlay ishdan chiqsa ham nusxa qoladi. U yerda ham muddat
-  30 kundan oshmasin.
+  Skript domen, admin telefoni va aloqa ma'lumotlarini so'raydi, qolganini o'zi qiladi: Toshkent vaqti,
+  Docker, firewall (faqat SSH, HTTP, HTTPS), avtomatik xavfsizlik yangilanishlari (kerak bo'lsa server
+  tunda 04:30 da qayta yuklanadi), swap, tasodifiy maxfiy kalitlar bilan `.env`, har kuni 03:30 da zaxira
+  nusxa va saytni ishga tushirish. Qayta ishga tushirish xavfsiz: bor sozlamalarga tegmaydi.
+- [ ] Zaxiralar `/var/backups/avgo` da 14 kun saqlanadi. Maxfiylik siyosatida o'chirilgan ma'lumot
+  zaxiradan 30 kun ichida yo'qolishi va'da qilingan, shuning uchun muddat 30 kundan oshmaydi (skript bunga
+  yo'l qo'ymaydi). Provayderda server zaxirasi (snapshot) xizmati bo'lsa, uni ham yoqamiz: server butunlay
+  ishdan chiqsa ham nusxa qoladi. U yerda ham muddat 30 kundan oshmasin.
+- [ ] Yangilash (GitHub'dagi oxirgi kod): `sudo bash /opt/avgo/deploy/update.sh`.
 
 ## 4. Shaxsiy ma'lumotlar bazasini ro'yxatdan o'tkazish
 
@@ -62,19 +63,19 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
   Shablon matni `.env` dagi `SMS_TEMPLATE` bilan aynan bir xil bo'lishi kerak. Tayyor bo'lgach
   `SMS_PROVIDER=eskiz` qilamiz. Ungacha kirish Telegram orqali ishlaydi (kodlar faqat API logiga
   yoziladi); `SMS_DEV_MODE` doim `false` qoladi.
-- [ ] **Admin telefon(lar)i**: `ADMIN_PHONES` ga yozamiz.
+- [ ] Kalitlarni serverdagi `.env` ga yozamiz (`nano /opt/avgo/.env`), keyin `cd /opt/avgo && docker compose up -d`.
+  Qo'shimcha admin telefonlari ham shu yerda: `ADMIN_PHONES` ga vergul bilan.
 
 ## 6. Ishga tushirish va tekshiruv
 
-- [ ] `docker compose up -d --build`
 - [ ] `https://avgo.uz` ochiladi, `https://avgo.uz/api/v1/meta` javob beradi.
 - [ ] `https://avgo.uz/privacy` va `https://avgo.uz/delete-account` da aloqa ma'lumotlari to'g'ri.
 - [ ] Admin telefoni bilan kirish → `/admin` ochiladi.
 - [ ] Telegram'da botga `/start` → «AVGO» tugmasi Mini App'ni ochadi.
 - [ ] Sinov: biznes qo'shish → admin'da tasdiqlash → rasmdan e'lon → boshqa hisobdan buyurtma va navbat.
-- [ ] Zaxira: `sudo bash deploy/backup.sh` qo'lda bir marta. Hali haqiqiy foydalanuvchilar yo'qligida
-  tiklashni ham sinab ko'ramiz: `sudo bash deploy/restore.sh` (kunlar ro'yxati) →
-  `sudo bash deploy/restore.sh KUN`.
+- [ ] Zaxira: `sudo bash /opt/avgo/deploy/backup.sh` qo'lda bir marta. Hali haqiqiy foydalanuvchilar yo'qligida
+  tiklashni ham sinab ko'ramiz: `sudo bash /opt/avgo/deploy/restore.sh` (kunlar ro'yxati) →
+  `sudo bash /opt/avgo/deploy/restore.sh KUN`.
 
 ## 7. Mobil ilova do'konlarga
 

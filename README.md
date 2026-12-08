@@ -71,13 +71,18 @@ npm run typecheck      # TypeScript tekshiruvi (hamma qism)
 ## Serverga joylash
 
 Kerak: O'zbekistondagi data-markazda Ubuntu 24.04 server (2 vCPU, 4 GB RAM, 40 GB disk; shaxsiy
-ma'lumotlar qonuni talabi), Docker, rsync, domen (A yozuvi server IP'siga).
+ma'lumotlar qonuni talabi) va domen (A yozuvi server IP'siga).
 
 ```bash
-git clone https://github.com/ShamsQamar2016/AVGO.git /opt/avgo && cd /opt/avgo
-cp .env.example .env   # to'ldiring: domen, parollar, kalitlar, aloqa
-docker compose up -d --build
+apt install -y git
+git clone https://github.com/ShamsQamar2016/AVGO.git /opt/avgo
+sudo bash /opt/avgo/deploy/setup-server.sh
 ```
+
+`deploy/setup-server.sh` domen, admin telefoni va aloqa ma'lumotlarini so'raydi, qolganini o'zi qiladi:
+Toshkent vaqti, Docker, rsync, firewall (faqat SSH, HTTP, HTTPS), avtomatik xavfsizlik yangilanishlari
+(kerak bo'lsa tunda 04:30 da qayta yuklash), 2 GB swap, tasodifiy maxfiy kalitlar bilan `.env`, har kuni
+03:30 da zaxira va `docker compose up -d --build`. Qayta ishga tushirish xavfsiz: bor `.env` ga tegmaydi.
 
 Shundan keyin `https://DOMEN` ishlaydi: Caddy HTTPS sertifikatini o'zi oladi, `/api`, `/uploads` va
 `/telegram` so'rovlarini API'ga, qolganini saytga yuboradi. Baza migratsiyalari API ishga tushganda
@@ -86,15 +91,15 @@ avtomatik qo'llanadi.
 | Vazifa | Buyruq |
 |---|---|
 | Loglar | `docker compose logs -f api` (har xizmatga 5 × 10 MB, eskilari o'zi o'chadi) |
-| Yangilash | `git pull && docker compose up -d --build` |
-| Zaxira nusxa (baza va rasmlar) | `sudo bash deploy/backup.sh` |
-| Har kuni 03:30 da zaxira | `echo '30 3 * * * root bash /opt/avgo/deploy/backup.sh >> /var/log/avgo-backup.log 2>&1' \| sudo tee /etc/cron.d/avgo-backup` |
+| Yangilash (GitHub'dagi oxirgi kod) | `sudo bash deploy/update.sh` |
+| Sozlamani o'zgartirish | `nano .env`, keyin `docker compose up -d` |
+| Zaxira nusxa qo'lda (baza va rasmlar) | `sudo bash deploy/backup.sh` (har kuni 03:30 da o'zi ishlaydi) |
 | Zaxiradan tiklash | `sudo bash deploy/restore.sh` (kunlar ro'yxati), keyin `sudo bash deploy/restore.sh 2026-12-08` |
 | Demo ma'lumot (faqat sinov serverida) | `docker compose exec api node dist/cli/seed.js --allow-production` |
 
-Zaxiralar `/var/backups/avgo` da (`BACKUP_DIR`) 14 kun turadi (`KEEP_DAYS`, ko'pi bilan 30: maxfiylik
-siyosatidagi va'da). Rasmlar nusxasida o'zgarmagan fayllar oldingi kunga qattiq havola (hard link), shuning
-uchun har kun faqat yangi rasmlar joy oladi.
+Buyruqlar `/opt/avgo` papkasida bajariladi. Zaxiralar `/var/backups/avgo` da (`BACKUP_DIR`) 14 kun turadi
+(`KEEP_DAYS`, ko'pi bilan 30: maxfiylik siyosatidagi va'da). Rasmlar nusxasida o'zgarmagan fayllar oldingi
+kunga qattiq havola (hard link), shuning uchun har kun faqat yangi rasmlar joy oladi.
 
 ### Sozlamalar (`.env`)
 
