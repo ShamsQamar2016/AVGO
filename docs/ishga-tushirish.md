@@ -11,7 +11,7 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
   parolsiz oladi.
 - [x] Har push'da GitHub Actions (CI) turlarni, ESLint'ni, testlarni, kutubxonalardagi ma'lum zaifliklarni va Docker
   yig'ilishini tekshiradi; dushanba kunlari ham o'zi ishlaydi. Natija: repozitoriydagi **Actions** bo'limi.
-- [ ] Settings → Code security → **Dependabot alerts** ni yoqish: kutubxonalarda yangi zaiflik topilsa,
+- [ ] Settings → Advanced Security (eski ko'rinishda Code security) → **Dependabot alerts** yonidagi Enable: kutubxonalarda yangi zaiflik topilsa,
   GitHub pochtaga xabar beradi.
 - [ ] Keyinchalik yopmoqchi bo'lsangiz: Settings → General → Danger Zone → Change visibility → Private.
   Shundan keyin server `git pull` uchun GitHub'ga kirishi kerak bo'ladi (deploy key), buni birga sozlaymiz.
