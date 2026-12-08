@@ -474,6 +474,20 @@ export const uz = {
   'auth.nameTitle': 'Ismingiz nima?',
   'auth.nameHint': 'Servis va sotuvchilar sizga ism bilan murojaat qiladi.',
   'action.skip': 'O\'tkazib yuborish',
+  'common.choose': 'Tanlang',
+  'photo.gallery': 'Galereyadan',
+  'photo.cameraDenied': 'Kameraga ruxsat berilmagan. Telefon sozlamalarida ruxsat bering.',
+  'photo.openSettings': 'Sozlamalarni ochish',
+  'biz.locationSet': 'Joylashuv telefoningizdan olindi',
+  'biz.locationRegion': 'Hozircha hudud markazi. Aniq joy uchun biznesingiz joyida turib «Mening joylashuvim»ni bosing.',
+  'biz.moreOnWeb': 'Ish vaqti, xizmatlar narxlari va boshqa sozlamalarni saytdagi kabinetda o\'zgartirasiz.',
+  'biz.openWebCabinet': 'Saytdagi kabinetni ochish',
+  'requests.feedIntro': 'Hududingizdagi mijozlar qidirayotgan qismlar. Narx taklif qiling — mijoz qabul qilsa, uning telefoni ochiladi.',
+  'home.identifyShort': 'Rasmdan aniqlash',
+  'action.share': 'Ulashish',
+  'ai.welcome.seller': 'Salom! Men sotuvchi yordamchisiman: narxlarni bozor bilan solishtiraman, hududingizdagi mijoz so\'rovlarini topaman va e\'lonlaringiz haqida maslahat beraman.',
+  'ai.welcome.service': 'Salom! Men servis yordamchisiman: mijoz aytgan nosozlikni aniqlashga, ish narxini baholashga va kerakli ehtiyot qismni topishga yordam beraman.',
+  'action.callShort': 'Qo\'ng\'iroq',
 } as const;
 
 export type I18nKey = keyof typeof uz;

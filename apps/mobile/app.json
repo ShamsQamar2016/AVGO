@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Garago",
+    "slug": "garago",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "garago",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f8fafc",
+    "ios": {
+      "bundleIdentifier": "uz.garago.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "uz.garago.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2347ef"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2347ef",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Garago e'lon va so'rovlarga rasm qo'shish uchun galereyangizdan foydalanadi.",
+          "cameraPermission": "Garago ehtiyot qism yoki nosozlikni rasmga olish uchun kameradan foydalanadi.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Garago yaqin atrofdagi servislarni ko'rsatish uchun joylashuvingizdan foydalanadi."
+        }
+      ]
+    ]
+  }
+}

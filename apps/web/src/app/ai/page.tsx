@@ -166,7 +166,7 @@ export default function AiPage() {
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white">
                 <Sparkles className="size-5" />
               </span>
-              <p className="text-[15px] text-slate-700">{t('ai.welcome')}</p>
+              <p className="text-[15px] text-slate-700">{t(mode === 'customer' ? 'ai.welcome' : `ai.welcome.${mode}`)}</p>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {examples.map((ex) => (

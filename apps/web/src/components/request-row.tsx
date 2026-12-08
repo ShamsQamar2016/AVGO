@@ -18,10 +18,7 @@ export function RequestRow({ request, href }: { request: PartRequestDto; href?: 
           <p className="font-bold">{request.title}</p>
           <RequestStatusBadge status={request.status} />
         </div>
-        <p className="text-sm text-slate-600">
-          {request.carLabel || '—'}
-          {region ? ` · ${localize(region.name, lang)}` : ''}
-        </p>
+        <p className="text-sm text-slate-600">{[request.carLabel, region && localize(region.name, lang)].filter(Boolean).join(' · ')}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
           <Badge tone={request.offersCount ? 'blue' : 'gray'}>{t('requests.offersCount', { count: request.offersCount })}</Badge>
           {formatDateTime(request.createdAt, lang)}
