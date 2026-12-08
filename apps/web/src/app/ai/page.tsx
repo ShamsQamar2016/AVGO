@@ -4,7 +4,7 @@ import type { AiCard, AiMode, BusinessDto } from '@avgo/shared';
 import { Camera, Loader2, RotateCcw, SendHorizontal, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BusinessCard, ListingCard } from '@/components/cards';
 import { RequestRow } from '@/components/request-row';
 import { RichText } from '@/components/rich-text';
@@ -23,6 +23,8 @@ interface Message {
 
 const STORAGE_KEY = 'avgo_ai_chat';
 const HISTORY = 20;
+// The same empty list on every render: the effect that checks the chosen business depends on it.
+const NO_BUSINESSES: BusinessDto[] = [];
 
 function loadSaved(): { mode: AiMode; businessId: string; messages: Message[] } | null {
   try {
@@ -70,10 +72,9 @@ export default function AiPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages.length, busy]);
 
-  const owned = businesses.data ?? [];
-  const sellers = owned.filter((b) => b.sellsParts);
-  const services = owned.filter((b) => b.providesServices);
-  const modeBusinesses = mode === 'seller' ? sellers : mode === 'service' ? services : [];
+  const sellers = useMemo(() => (businesses.data ?? NO_BUSINESSES).filter((b) => b.sellsParts), [businesses.data]);
+  const services = useMemo(() => (businesses.data ?? NO_BUSINESSES).filter((b) => b.providesServices), [businesses.data]);
+  const modeBusinesses = mode === 'seller' ? sellers : mode === 'service' ? services : NO_BUSINESSES;
   const modes: AiMode[] = ['customer', ...(sellers.length ? (['seller'] as const) : []), ...(services.length ? (['service'] as const) : [])];
 
   useEffect(() => {

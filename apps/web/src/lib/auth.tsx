@@ -2,9 +2,10 @@
 
 import type { AuthResponse, UserDto } from '@avgo/shared';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PageSpinner } from '@/components/ui';
 import { api, setUnauthorizedHandler, tokenStore } from './api';
+import { useLatest } from './hooks';
 import { useLang } from './i18n';
 import { isMiniApp, telegramInitData } from './telegram';
 
@@ -19,12 +20,33 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+type Restored = { auth: AuthResponse } | { user: UserDto } | null;
+
+/** Inside Telegram the launch data is a fresh sign-in; elsewhere the stored token is checked. */
+async function restoreSession(): Promise<Restored> {
+  const initData = isMiniApp() ? telegramInitData() : null;
+  if (initData) {
+    try {
+      return { auth: await api.auth.telegramWebApp(initData) };
+    } catch {
+      // Expired launch data: fall back to the stored token.
+    }
+  }
+  if (!tokenStore.get()) return null;
+  try {
+    return { user: await api.me.get() };
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    if (status === 401 || status === 403) tokenStore.clear();
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { lang, chosen, setLang } = useLang();
   const [user, setUserState] = useState<UserDto | null>(null);
   const [ready, setReady] = useState(false);
-  const langRef = useRef({ lang, chosen });
-  langRef.current = { lang, chosen };
+  const langRef = useLatest({ lang, chosen });
 
   /** First visit: adopt the profile's language. Otherwise the language picked on this device wins. */
   const syncLang = useCallback(
@@ -34,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!wasChosen) setLang(u.lang);
       else void api.me.update({ lang: current }).catch(() => undefined);
     },
-    [setLang],
+    [setLang, langRef],
   );
 
   const login = useCallback(
@@ -51,36 +73,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUserState(null);
   }, []);
 
-  /** Inside Telegram the launch data is a fresh sign-in; elsewhere the stored token is checked. */
-  const restore = useCallback(async () => {
-    const initData = isMiniApp() ? telegramInitData() : null;
-    if (initData) {
-      try {
-        login(await api.auth.telegramWebApp(initData));
-        return;
-      } catch {
-        // Expired launch data: fall back to the stored token.
+  const applySession = useCallback(
+    (restored: Restored) => {
+      if (!restored) return;
+      if ('auth' in restored) {
+        login(restored.auth);
+      } else {
+        setUserState(restored.user);
+        syncLang(restored.user);
       }
-    }
-    if (!tokenStore.get()) return;
-    try {
-      const me = await api.me.get();
-      setUserState(me);
-      syncLang(me);
-    } catch (error) {
-      if ((error as { status?: number }).status === 401 || (error as { status?: number }).status === 403) tokenStore.clear();
-    }
-  }, [login, syncLang]);
+    },
+    [login, syncLang],
+  );
 
   useEffect(() => {
     let active = true;
-    void restore().finally(() => {
-      if (active) setReady(true);
+    void restoreSession().then((restored) => {
+      if (!active) return;
+      applySession(restored);
+      setReady(true);
     });
     return () => {
       active = false;
     };
-  }, [restore]);
+  }, [applySession]);
 
   // A 401 means the token expired or was revoked; inside Telegram sign in again silently.
   useEffect(() => {
@@ -91,14 +107,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (isMiniApp() && !reauthing) {
         reauthing = true;
         setReady(false);
-        void restore().finally(() => {
+        void restoreSession().then((restored) => {
           reauthing = false;
+          applySession(restored);
           setReady(true);
         });
       }
     });
     return () => setUnauthorizedHandler(null);
-  }, [restore]);
+  }, [applySession]);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, ready, login, logout, setUser: setUserState }),

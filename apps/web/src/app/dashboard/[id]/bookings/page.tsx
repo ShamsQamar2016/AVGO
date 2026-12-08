@@ -10,7 +10,7 @@ import { BookingStatusBadge } from '@/components/status';
 import { Button, cx } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useBusiness } from '@/lib/business';
-import { usePaged } from '@/lib/hooks';
+import { useNow, usePaged } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 import { useUnread } from '@/lib/unread';
 
@@ -69,7 +69,9 @@ function BookingCard({ booking, onChange }: { booking: BookingDto; onChange(b: B
   const { toast, confirm } = useFeedback();
   const { refresh } = useUnread();
   const [busy, setBusy] = useState<BookingStatus | null>(null);
-  const started = new Date(booking.startsAt).getTime() <= Date.now();
+  // Re-checked every half minute, so the buttons switch once the visit has started.
+  const now = useNow();
+  const started = new Date(booking.startsAt).getTime() <= now;
   const open = booking.status === 'pending' || booking.status === 'confirmed';
 
   async function setStatus(status: 'confirmed' | 'completed' | 'cancelled' | 'no_show') {

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { carLabel, findPartCategory, formatPrice, localize, type VehicleDto } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ListingCard } from '@/components/cards';
 import { CarPicker, ConditionChips, PartCategorySelect, RegionSelect } from '@/components/pickers';
@@ -181,14 +181,16 @@ function PartsFiltersSheet({
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
 
-  // Start from the applied filters every time the sheet opens.
-  useEffect(() => {
-    if (!visible) return;
-    setDraft(filters);
-    setPriceMin(filters.priceMin ? groupDigits(String(filters.priceMin)) : '');
-    setPriceMax(filters.priceMax ? groupDigits(String(filters.priceMax)) : '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  // Start from the applied filters every time the sheet opens (also when it is shown right away).
+  const [wasVisible, setWasVisible] = useState(false);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setDraft(filters);
+      setPriceMin(filters.priceMin ? groupDigits(String(filters.priceMin)) : '');
+      setPriceMax(filters.priceMax ? groupDigits(String(filters.priceMax)) : '');
+    }
+  }
 
   const set = (patch: Partial<PartsFilters>) => setDraft((d) => ({ ...d, ...patch }));
 

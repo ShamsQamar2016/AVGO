@@ -47,9 +47,15 @@ export function BookingButton({ businessId, workingHours, offerings, offeringId,
   const [open, setOpen] = useState(false);
   const [offering, setOffering] = useState<string>(offeringId ?? '');
   const [date, setDate] = useState(() => tashkentDate());
-  const [slots, setSlots] = useState<SlotDto[] | null>(null);
-  const [slotError, setSlotError] = useState<string | null>(null);
-  const [startsAt, setStartsAt] = useState<string | null>(null);
+  // Each opening loads fresh times; times and the chosen one belong to the opening, day and service they were for.
+  const [opened, setOpened] = useState(0);
+  const slotsKey = `${opened}|${businessId}|${date}|${offering}`;
+  const [loadedSlots, setLoadedSlots] = useState<{ key: string; slots: SlotDto[] | null; error: string | null } | null>(null);
+  const slots = loadedSlots?.key === slotsKey ? loadedSlots.slots : null;
+  const slotError = loadedSlots?.key === slotsKey ? loadedSlots.error : null;
+  const [picked, setPicked] = useState<{ key: string; startsAt: string } | null>(null);
+  const startsAt = picked?.key === slotsKey ? picked.startsAt : null;
+  const setStartsAt = (value: string | null) => setPicked(value ? { key: slotsKey, startsAt: value } : null);
   const [vehicles, setVehicles] = useState<VehicleDto[]>([]);
   const [vehicleLabel, setVehicleLabel] = useState('');
   const [note, setNote] = useState('');
@@ -63,17 +69,14 @@ export function BookingButton({ businessId, workingHours, offerings, offeringId,
   useEffect(() => {
     if (!open) return;
     let active = true;
-    setSlots(null);
-    setSlotError(null);
-    setStartsAt(null);
-    api.businesses
-      .slots(businessId, date, offering || undefined)
-      .then((s) => active && setSlots(s))
-      .catch((err) => active && setSlotError(errorText(err)));
+    api.businesses.slots(businessId, date, offering || undefined).then(
+      (s) => active && setLoadedSlots({ key: slotsKey, slots: s, error: null }),
+      (err: unknown) => active && setLoadedSlots({ key: slotsKey, slots: null, error: errorText(err) }),
+    );
     return () => {
       active = false;
     };
-  }, [open, businessId, date, offering, errorText]);
+  }, [open, slotsKey, businessId, date, offering, errorText]);
 
   useEffect(() => {
     if (!open || !user) return;
@@ -94,6 +97,7 @@ export function BookingButton({ businessId, workingHours, offerings, offeringId,
     setDone(null);
     setError(null);
     if (!days.includes(date) && days[0]) setDate(days[0]);
+    setOpened((n) => n + 1);
     setOpen(true);
   }
 
@@ -118,7 +122,7 @@ export function BookingButton({ businessId, workingHours, offerings, offeringId,
       setStartsAt(null);
       void api.businesses
         .slots(businessId, date, offering || undefined)
-        .then(setSlots)
+        .then((s) => setLoadedSlots({ key: slotsKey, slots: s, error: null }))
         .catch(() => undefined);
     } finally {
       setBusy(false);

@@ -9,7 +9,7 @@ talab qiladi, shuning uchun ularni birga bajaramiz. Tartib muhim: har qadam keyi
 - [x] Repozitoriy hozircha **ochiq (public)** qoladi: kodni hamma ko'ra oladi. Maxfiy kalitlar kodda yo'q, ular
   faqat serverdagi `.env` faylida turadi; tarix ham tekshirilgan. Ochiq bo'lgani uchun server kodni
   parolsiz oladi.
-- [x] Har push'da GitHub Actions (CI) turlarni, testlarni, kutubxonalardagi ma'lum zaifliklarni va Docker
+- [x] Har push'da GitHub Actions (CI) turlarni, ESLint'ni, testlarni, kutubxonalardagi ma'lum zaifliklarni va Docker
   yig'ilishini tekshiradi; dushanba kunlari ham o'zi ishlaydi. Natija: repozitoriydagi **Actions** bo'limi.
 - [ ] Settings → Code security → **Dependabot alerts** ni yoqish: kutubxonalarda yangi zaiflik topilsa,
   GitHub pochtaga xabar beradi.

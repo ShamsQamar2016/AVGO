@@ -7,8 +7,8 @@ export function formatPrice(amount: number | null | undefined, lang: Lang = 'uz'
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '';
   const grouped = Math.round(amount)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${grouped} ${CURRENCY[lang]}`;
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  return `${grouped}\u00a0${CURRENCY[lang]}`;
 }
 
 /** Compact form for chips: 1 250 000 → "1,25 mln". */
@@ -18,9 +18,9 @@ export function formatPriceShort(amount: number, lang: Lang = 'uz'): string {
   if (amount >= 1_000_000) {
     // toFixed(2) always has decimals, so stripping trailing zeros never touches the integer part.
     const value = (amount / 1_000_000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
-    return `${value} ${mln}`;
+    return `${value}\u00a0${mln}`;
   }
-  if (amount >= 1000) return `${Math.round(amount / 1000)} ${thousand}`;
+  if (amount >= 1000) return `${Math.round(amount / 1000)}\u00a0${thousand}`;
   return String(amount);
 }
 
@@ -64,8 +64,8 @@ export function formatDistance(km: number | null | undefined, lang: Lang = 'uz')
   if (km === null || km === undefined) return '';
   const unitKm = lang === 'uz' ? 'km' : 'км';
   const unitM = lang === 'uz' ? 'm' : 'м';
-  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} ${unitM}`;
-  return `${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} ${unitKm}`;
+  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)}\u00a0${unitM}`;
+  return `${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)}\u00a0${unitKm}`;
 }
 
 /** Shortens text to `max` characters, ending with an ellipsis when cut. */

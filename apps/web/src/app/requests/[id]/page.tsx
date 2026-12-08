@@ -14,7 +14,7 @@ import {
 } from '@avgo/shared';
 import { BadgeCheck, Car, CircleCheck, Phone, Send, Store } from 'lucide-react';
 import Link from 'next/link';
-import { use, useEffect, useState } from 'react';
+import { use, useState } from 'react';
 import { RatingInline } from '@/components/cards';
 import { ErrorNotice, useFeedback } from '@/components/client-ui';
 import { OfferStatusBadge, RequestStatusBadge } from '@/components/status';
@@ -215,24 +215,26 @@ function SellerPanel({ request, reload }: { request: PartRequestDetailDto; reloa
   const businesses = useLoad<BusinessDto[]>(() => api.me.businesses(), []);
   const sellers = (businesses.data ?? []).filter((b) => b.sellsParts && b.status === 'active');
   const myOffer = request.myOffer ?? null;
-  const [businessId, setBusinessId] = useState('');
-  const [price, setPrice] = useState('');
-  const [condition, setCondition] = useState<Condition>('new');
-  const [note, setNote] = useState('');
+  const [chosenBusinessId, setBusinessId] = useState(myOffer?.business.id ?? '');
+  const [price, setPrice] = useState(myOffer ? String(myOffer.price) : '');
+  const [condition, setCondition] = useState<Condition>(myOffer?.condition ?? 'new');
+  const [note, setNote] = useState(myOffer?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // When the request comes back with another offer of theirs (just sent, or sent from another device), the form shows it.
+  const [shownOfferId, setShownOfferId] = useState(myOffer?.id ?? null);
+  if ((myOffer?.id ?? null) !== shownOfferId) {
+    setShownOfferId(myOffer?.id ?? null);
     if (myOffer) {
       setBusinessId(myOffer.business.id);
       setPrice(String(myOffer.price));
       setCondition(myOffer.condition);
       setNote(myOffer.note ?? '');
-    } else if (sellers[0] && !businessId) {
-      setBusinessId(sellers[0].id);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myOffer?.id, businesses.data]);
+  }
+  // Until the seller picks one, the offer comes from their first shop.
+  const businessId = chosenBusinessId || sellers[0]?.id || '';
 
   if (businesses.loading && !businesses.data) return <PageSpinner />;
   if (sellers.length === 0) {

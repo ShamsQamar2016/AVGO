@@ -1,6 +1,6 @@
 import type { Paginated } from '@avgo/shared';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 interface LoadState<T> {
   data: T | undefined;
@@ -12,42 +12,49 @@ interface LoadState<T> {
   setData(update: T | ((prev: T | undefined) => T | undefined)): void;
 }
 
-/** Loads data on mount and whenever `deps` change; stale responses are ignored. */
-export function useLoad<T>(load: () => Promise<T>, deps: DependencyList, enabled = true): LoadState<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(enabled);
+/** Query key parts: primitives only, so the key can be compared between renders. */
+type KeyPart = string | number | boolean | null | undefined;
+
+/**
+ * Loads data on mount and whenever `deps` change; stale responses are ignored. While a new key
+ * loads, the previous data stays on screen and `loading` is true.
+ */
+export function useLoad<T>(load: () => Promise<T>, deps: ReadonlyArray<KeyPart>, enabled = true): LoadState<T> {
   const [version, setVersion] = useState(0);
-  const loadRef = useRef(load);
-  loadRef.current = load;
+  const key = JSON.stringify([...deps, version]);
+  const [data, setData] = useState<T | undefined>(undefined);
+  // The key the last answer belongs to: until it matches the current key, a load is under way.
+  const [settled, setSettled] = useState<{ key: string; error: unknown } | null>(null);
+  const run = useEffectEvent(load);
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
+    if (!enabled) return;
     let active = true;
-    setLoading(true);
-    setError(null);
-    loadRef
-      .current()
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    run().then(
+      (result) => {
+        if (!active) return;
+        setData(result);
+        setSettled({ key, error: null });
+      },
+      (err: unknown) => {
+        if (active) setSettled({ key, error: err });
+      },
+    );
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, enabled, version]);
+  }, [key, enabled]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data, error, loading, refreshing: loading && data !== undefined, reload, setData };
+  const loading = enabled && settled?.key !== key;
+  return {
+    data,
+    error: settled?.key === key ? settled.error : null,
+    loading,
+    refreshing: loading && data !== undefined,
+    reload,
+    setData,
+  };
 }
 
 interface PagedState<T> {
@@ -71,31 +78,25 @@ interface PagedState<T> {
  */
 export function usePaged<T extends { id: string }>(
   fetchPage: (page: number) => Promise<Paginated<T>>,
-  deps: ReadonlyArray<string | number | boolean | null | undefined>,
+  deps: ReadonlyArray<KeyPart>,
   enabled = true,
 ): PagedState<T> {
   const [version, setVersion] = useState(0);
   const key = JSON.stringify([...deps, version]);
   const [cursor, setCursor] = useState({ key, page: 1 });
   const page = cursor.key === key ? cursor.page : 1;
+  const request = `${page}:${key}`;
   const [items, setItems] = useState<T[]>([]);
   const [total, setTotal] = useState(0);
-  const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(enabled);
-  const fetchRef = useRef(fetchPage);
-  fetchRef.current = fetchPage;
+  // The request the last answer belongs to: until it matches the current one, a page is loading.
+  const [settled, setSettled] = useState<{ request: string; error: unknown } | null>(null);
+  const run = useEffectEvent(fetchPage);
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
+    if (!enabled) return;
     let active = true;
-    setLoading(true);
-    setError(null);
-    fetchRef
-      .current(page)
-      .then((result) => {
+    run(page).then(
+      (result) => {
         if (!active) return;
         setTotal(result.total);
         setItems((prev) => {
@@ -103,18 +104,19 @@ export function usePaged<T extends { id: string }>(
           const seen = new Set(prev.map((i) => i.id));
           return [...prev, ...result.items.filter((i) => !seen.has(i.id))];
         });
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+        setSettled({ request, error: null });
+      },
+      (err: unknown) => {
+        if (active) setSettled({ request, error: err });
+      },
+    );
     return () => {
       active = false;
     };
-  }, [key, page, enabled]);
+  }, [request, page, enabled]);
 
+  const error = settled?.request === request ? settled.error : null;
+  const loading = enabled && settled?.request !== request;
   const hasMore = items.length < total;
   return {
     items,
@@ -135,6 +137,25 @@ export function usePaged<T extends { id: string }>(
   };
 }
 
+/** A ref that always holds the latest value, for callbacks that outlive a render (timers, async work). */
+export function useLatest<T>(value: T) {
+  const ref = useRef(value);
+  useLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
+/** The current time, refreshed every `everyMs`, for checks like "has the booking started yet". */
+export function useNow(everyMs = 30_000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), everyMs);
+    return () => clearInterval(timer);
+  }, [everyMs]);
+  return now;
+}
+
 /** Debounced copy of a value. */
 export function useDebounced<T>(value: T, delayMs = 350): T {
   const [debounced, setDebounced] = useState(value);
@@ -148,8 +169,7 @@ export function useDebounced<T>(value: T, delayMs = 350): T {
 /** Calls `reload` when the screen comes back into view (not on the first focus), so lists see changes made elsewhere. */
 export function useReloadOnFocus(reload: () => void) {
   const first = useRef(true);
-  const reloadRef = useRef(reload);
-  reloadRef.current = reload;
+  const reloadRef = useLatest(reload);
   useFocusEffect(
     useCallback(() => {
       if (first.current) {
@@ -157,6 +177,6 @@ export function useReloadOnFocus(reload: () => void) {
         return;
       }
       reloadRef.current();
-    }, []),
+    }, [reloadRef]),
   );
 }

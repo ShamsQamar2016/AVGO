@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useLang } from '@/lib/i18n';
 import { colors, radius } from '@/theme';
@@ -10,7 +10,11 @@ export function SearchBar({ value, onSubmit, placeholder }: { value: string; onS
   const [text, setText] = useState(value);
 
   // A search started elsewhere (the home screen, the AI) replaces the text.
-  useEffect(() => setText(value), [value]);
+  const [shownValue, setShownValue] = useState(value);
+  if (shownValue !== value) {
+    setShownValue(value);
+    setText(value);
+  }
 
   return (
     <View style={styles.box}>

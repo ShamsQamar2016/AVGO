@@ -175,7 +175,7 @@ export function latinToCyrillic(input: string): string {
 export function normalizeForSearch(input: string): string {
   let s = cyrillicToLatin(input.toLowerCase()).toLowerCase();
   s = s.replace(APOSTROPHE_RE, '');
-  s = s.replace(/ch/g, '\u0001').replace(/c/g, 'k').replace(/\u0001/g, 'ch');
+  s = s.replace(/c(?!h)/g, 'k');
   s = s.replace(/x/g, 'h').replace(/ts/g, 's').replace(/ye/g, 'e').replace(/w/g, 'v');
   s = s.replace(/[^\p{L}\p{N}]+/gu, ' ');
   return s.replace(/\s+/g, ' ').trim();

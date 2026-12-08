@@ -11,7 +11,7 @@ import { Button, Card, EmptyState, ErrorState, Loading, T } from '@/components/u
 import { api } from '@/lib/api';
 import { confirm } from '@/lib/confirm';
 import { callPhone } from '@/lib/format';
-import { usePaged, useReloadOnFocus } from '@/lib/hooks';
+import { useNow, usePaged, useReloadOnFocus } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 import { colors, radius } from '@/theme';
 
@@ -60,7 +60,9 @@ function BookingCard({ booking, onChange }: { booking: BookingDto; onChange(b: B
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const open = booking.status === 'pending' || booking.status === 'confirmed';
-  const started = new Date(booking.startsAt).getTime() <= Date.now();
+  // Re-checked every half minute, so the buttons switch once the visit has started.
+  const now = useNow();
+  const started = new Date(booking.startsAt).getTime() <= now;
 
   async function setStatus(status: 'confirmed' | 'completed' | 'cancelled' | 'no_show') {
     if (status === 'cancelled') {

@@ -3,6 +3,7 @@
 import type { Map as LeafletMap, Marker } from 'leaflet';
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
+import { useLatest } from '@/lib/hooks';
 import { cx } from './ui';
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -81,8 +82,7 @@ export function LocationPicker({
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const onChangeRef = useLatest(onChange);
   const initial = useRef(value);
 
   useEffect(() => {
@@ -111,7 +111,7 @@ export function LocationPicker({
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, []);
+  }, [onChangeRef]);
 
   // Follow outside changes (e.g. "use my location" or a region change).
   useEffect(() => {

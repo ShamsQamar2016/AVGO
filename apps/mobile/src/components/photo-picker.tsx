@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { MediaDto } from '@avgo/shared';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useLatest } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 import { PermissionDeniedError, pickPhotos, uploadPhotos, type PhotoSource } from '@/lib/upload';
 import { colors, radius } from '@/theme';
@@ -29,8 +30,7 @@ export function PhotoPicker({
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
   // The latest list, so a slow upload does not drop a photo removed or added meanwhile.
-  const valueRef = useRef(value);
-  valueRef.current = value;
+  const valueRef = useLatest(value);
   const room = max - value.length - uploading;
 
   async function add(source: PhotoSource) {

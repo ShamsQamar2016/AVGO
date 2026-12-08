@@ -11,7 +11,7 @@ import { Button, Card, EmptyState, ErrorState, Loading, T } from '@/components/u
 import { api } from '@/lib/api';
 import { confirm } from '@/lib/confirm';
 import { callPhone } from '@/lib/format';
-import { usePaged, useReloadOnFocus } from '@/lib/hooks';
+import { useNow, usePaged, useReloadOnFocus } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 import { colors, radius } from '@/theme';
 
@@ -58,7 +58,9 @@ function BookingRow({ booking, onChange }: { booking: BookingDto; onChange(b: Bo
   const { t, lang, errorText } = useLang();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const cancellable = (booking.status === 'pending' || booking.status === 'confirmed') && new Date(booking.startsAt).getTime() > Date.now();
+  // Re-checked every half minute, so the cancel button goes away once the visit has started.
+  const now = useNow();
+  const cancellable = (booking.status === 'pending' || booking.status === 'confirmed') && new Date(booking.startsAt).getTime() > now;
 
   async function cancel() {
     const ok = await confirm({ title: t('booking.cancelConfirm'), confirmText: t('action.cancel'), cancelText: t('action.back'), danger: true });

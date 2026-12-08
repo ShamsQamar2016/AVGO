@@ -11,7 +11,7 @@ import { BookingStatusBadge } from '@/components/status';
 import { Button, LinkButton, PageTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { RequireAuth } from '@/lib/auth';
-import { usePaged } from '@/lib/hooks';
+import { useNow, usePaged } from '@/lib/hooks';
 import { useLang } from '@/lib/i18n';
 
 export default function MyBookingsPage() {
@@ -53,7 +53,9 @@ function BookingRow({ booking, onChange }: { booking: BookingDto; onChange(b: Bo
   const { t, lang, errorText } = useLang();
   const { toast, confirm } = useFeedback();
   const [busy, setBusy] = useState(false);
-  const cancellable = (booking.status === 'pending' || booking.status === 'confirmed') && new Date(booking.startsAt).getTime() > Date.now();
+  // Re-checked every half minute, so the cancel button goes away once the visit has started.
+  const now = useNow();
+  const cancellable = (booking.status === 'pending' || booking.status === 'confirmed') && new Date(booking.startsAt).getTime() > now;
 
   async function cancel() {
     if (!(await confirm({ title: t('booking.cancelConfirm'), danger: true, confirmText: t('action.cancel') }))) return;

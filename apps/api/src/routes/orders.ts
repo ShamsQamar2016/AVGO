@@ -1,5 +1,5 @@
 import { orderCreateSchema, orderStatusSchema, translate, type OrderStatus } from '@avgo/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
 import { businesses, listings, orders } from '../db/schema';

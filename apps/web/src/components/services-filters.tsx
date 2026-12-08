@@ -3,7 +3,7 @@
 import { SERVICE_CATEGORIES, localize, toQueryString, type BusinessDto } from '@avgo/shared';
 import { List, LocateFixed, Map as MapIcon, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLang } from '@/lib/i18n';
 import { useFeedback } from './client-ui';
 import { CategoryIcon } from './icons';
@@ -27,7 +27,12 @@ export function ServicesFilters({ params }: { params: ServicesParams }) {
   const { toast } = useFeedback();
   const [q, setQ] = useState(params.q ?? '');
   const [locating, setLocating] = useState(false);
-  useEffect(() => setQ(params.q ?? ''), [params.q]);
+  // A new search in the address bar (back, forward, a link) replaces the typed text.
+  const [shownQ, setShownQ] = useState(params.q);
+  if (shownQ !== params.q) {
+    setShownQ(params.q);
+    setQ(params.q ?? '');
+  }
 
   const go = (patch: Partial<ServicesParams>) => {
     const qs = toQueryString({ ...params, ...patch });

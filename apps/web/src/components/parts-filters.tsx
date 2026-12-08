@@ -34,9 +34,14 @@ export function PartsFilters({ params }: { params: PartsParams }) {
   const [open, setOpen] = useState(false);
   const [vehicles, setVehicles] = useState<VehicleDto[]>([]);
 
-  useEffect(() => setQ(params.q ?? ''), [params.q]);
-  useEffect(() => setPriceMin(params.priceMin ? String(params.priceMin) : ''), [params.priceMin]);
-  useEffect(() => setPriceMax(params.priceMax ? String(params.priceMax) : ''), [params.priceMax]);
+  // A new search in the address bar (back, forward, a link) replaces the typed text of what it changed.
+  const [shown, setShown] = useState({ q: params.q, priceMin: params.priceMin, priceMax: params.priceMax });
+  if (shown.q !== params.q || shown.priceMin !== params.priceMin || shown.priceMax !== params.priceMax) {
+    setShown({ q: params.q, priceMin: params.priceMin, priceMax: params.priceMax });
+    if (shown.q !== params.q) setQ(params.q ?? '');
+    if (shown.priceMin !== params.priceMin) setPriceMin(params.priceMin ? String(params.priceMin) : '');
+    if (shown.priceMax !== params.priceMax) setPriceMax(params.priceMax ? String(params.priceMax) : '');
+  }
   useEffect(() => {
     if (!user) return;
     void api.me

@@ -6,6 +6,9 @@ import type { z } from 'zod';
 type BetaMessage = Anthropic.Beta.Messages.BetaMessage;
 export type BetaMessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 export type BetaContentBlockParam = Anthropic.Beta.Messages.BetaContentBlockParam;
+// The tool list mixes input types, and BetaRunnableTool is invariant in its input (run takes it,
+// parse returns it), so no type but `any` covers every tool.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type RunnableTool = BetaRunnableTool<any>;
 
 export type Effort = 'low' | 'medium' | 'high';

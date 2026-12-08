@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { POPULAR_SERVICE_SLUGS, SERVICE_CATEGORIES, localize } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { BusinessCard } from '@/components/cards';
 import { CategoryIcon } from '@/components/icons';
@@ -65,11 +65,14 @@ export default function ServicesScreen() {
   }
 
   // "Near me" from the home screen arrives as ?near=1.
+  const onNearRequest = useEffectEvent(() => {
+    if (filters.sort !== 'distance') void nearMe();
+  });
   useEffect(() => {
     if (params.near !== '1') return;
     router.setParams({ near: undefined });
-    if (filters.sort !== 'distance') void nearMe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the search the user asked for; its spinner shows at once
+    onNearRequest();
   }, [params.near]);
 
   // The chosen category moves to the front of the row; show the row from its start.

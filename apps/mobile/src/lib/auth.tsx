@@ -1,7 +1,8 @@
 import type { AuthResponse, UserDto } from '@avgo/shared';
 import { router } from 'expo-router';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, session } from './api';
+import { useLatest } from './hooks';
 import { useLang } from './i18n';
 import { KEYS, storage } from './storage';
 
@@ -20,8 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { lang, chosen, ready: langReady, setLang } = useLang();
   const [user, setUserState] = useState<UserDto | null>(null);
   const [ready, setReady] = useState(false);
-  const langRef = useRef({ lang, chosen });
-  langRef.current = { lang, chosen };
+  const langRef = useLatest({ lang, chosen });
 
   const remember = useCallback((next: UserDto | null) => {
     setUserState(next);
@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void api.me.update({ lang: current.lang }).catch(() => {});
       }
     },
-    [setLang],
+    [setLang, langRef],
   );
 
   const clear = useCallback(() => {

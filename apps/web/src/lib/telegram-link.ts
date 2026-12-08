@@ -3,6 +3,7 @@
 import type { AuthResponse } from '@avgo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
+import { useLatest } from './hooks';
 import { isMiniApp, openExternal } from './telegram';
 
 /**
@@ -13,8 +14,7 @@ export function useTelegramLink(onConfirmed: (auth: AuthResponse) => void) {
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const confirmedRef = useRef(onConfirmed);
-  confirmedRef.current = onConfirmed;
+  const confirmedRef = useLatest(onConfirmed);
 
   const stop = useCallback(() => {
     if (timer.current) clearInterval(timer.current);
@@ -56,7 +56,7 @@ export function useTelegramLink(onConfirmed: (auth: AuthResponse) => void) {
       tab?.close();
       setError(err);
     }
-  }, [stop]);
+  }, [stop, confirmedRef]);
 
   return { start, stop, waiting, error };
 }

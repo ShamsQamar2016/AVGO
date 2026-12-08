@@ -66,6 +66,7 @@ Telefondagi Expo Go API'ni kompyuteringizning 4000-portida avtomatik topadi (bir
 ```bash
 npm test               # API va umumiy paket testlari
 npm run typecheck      # TypeScript tekshiruvi (hamma qism)
+npm run lint           # ESLint: React hook qoidalari va kod xatolari (hamma qism)
 ```
 
 ## Serverga joylash

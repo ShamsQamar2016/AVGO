@@ -1,4 +1,4 @@
-# Checks every push and pull request: TypeScript, the test suites (against PostgreSQL),
+# Checks every push and pull request: TypeScript, ESLint, the test suites (against PostgreSQL),
 # known high-severity vulnerabilities in production dependencies, and that both Docker
 # images still build. Also runs weekly, so a newly published vulnerability or a broken
 # base image shows up even without a push.
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   check:
-    name: Types, tests, audit
+    name: Types, lint, tests, audit
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -46,6 +46,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
       - name: Known vulnerabilities (production dependencies, high and critical)
         run: npm audit --omit=dev --audit-level=high

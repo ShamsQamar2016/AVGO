@@ -12,7 +12,7 @@ const ToastContext = createContext<Toast>(() => {});
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const [message, setMessage] = useState<{ text: string; tone: 'success' | 'error'; id: number } | null>(null);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const toast = useCallback<Toast>((text, tone = 'success') => {

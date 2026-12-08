@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AiCard, AiMode, BusinessDto } from '@avgo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BusinessCard, ListingCard, RequestRow } from '@/components/cards';
@@ -22,6 +22,8 @@ interface Message {
 }
 
 const HISTORY = 20;
+// The same empty list on every render: the effect that checks the chosen business depends on it.
+const NO_BUSINESSES: BusinessDto[] = [];
 
 // The conversation outlives the screen while the app runs (opening a suggested part and coming back),
 // without writing replies with listing data to the device.
@@ -73,10 +75,9 @@ export default function AiScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.mode, params.businessId]);
 
-  const owned = businesses.data ?? [];
-  const sellers = owned.filter((b) => b.sellsParts);
-  const services = owned.filter((b) => b.providesServices);
-  const modeBusinesses = mode === 'seller' ? sellers : mode === 'service' ? services : [];
+  const sellers = useMemo(() => (businesses.data ?? NO_BUSINESSES).filter((b) => b.sellsParts), [businesses.data]);
+  const services = useMemo(() => (businesses.data ?? NO_BUSINESSES).filter((b) => b.providesServices), [businesses.data]);
+  const modeBusinesses = mode === 'seller' ? sellers : mode === 'service' ? services : NO_BUSINESSES;
   const modes: AiMode[] = ['customer', ...(sellers.length ? (['seller'] as const) : []), ...(services.length ? (['service'] as const) : [])];
 
   useEffect(() => {

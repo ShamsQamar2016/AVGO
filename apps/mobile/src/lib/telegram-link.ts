@@ -2,6 +2,7 @@ import type { AuthResponse } from '@avgo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 import { api } from './api';
+import { useLatest } from './hooks';
 
 /**
  * Sign in (or, when signed in, link Telegram) through the bot: open t.me/<bot>?start=login_<token> in Telegram,
@@ -12,8 +13,7 @@ export function useTelegramLink(onConfirmed: (auth: AuthResponse) => void) {
   const [error, setError] = useState<unknown>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const poll = useRef<(() => Promise<void>) | null>(null);
-  const confirmed = useRef(onConfirmed);
-  confirmed.current = onConfirmed;
+  const confirmed = useLatest(onConfirmed);
 
   const stop = useCallback(() => {
     if (timer.current) clearInterval(timer.current);
@@ -65,7 +65,7 @@ export function useTelegramLink(onConfirmed: (auth: AuthResponse) => void) {
       stop();
       setError(err);
     }
-  }, [stop]);
+  }, [stop, confirmed]);
 
   return { start, stop, waiting, error };
 }
