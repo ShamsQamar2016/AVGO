@@ -137,6 +137,7 @@ Muammolar jurnali: `/var/log/avgo-monitor.log`.
 | `SMS_TEMPLATE` | SMS matni; Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi shart |
 | `SMS_DEV_MODE` | `true` bo'lsa kod API javobida ko'rinadi — **ochiq serverda doim `false`** |
 | `SMS_DAILY_LIMIT` | Sutkada yuboriladigan SMS kodlar, hamma raqamlar uchun (standart 300). Tugasa, kirish Telegram orqali davom etadi, adminlarga Telegram'da xabar keladi |
+| `REVIEW_PHONE`, `REVIEW_CODE` | Google Play va App Store tekshiruvchilari uchun kirish: shu raqam shu doimiy kod bilan kiradi, unga SMS ketmaydi. Raqam sizniki bo'lsin, kod — tasodifiy 6 raqam ([docs/play-store](docs/play-store/README.md)) |
 | `BACKUP_KEEP_DAYS` | Zaxiralar necha kun saqlanadi: 1–30 (standart 14) |
 | `MONITOR_PING_URL`, `BACKUP_PING_URL` | Healthchecks.io ping manzillari: sayt va zaxira haqida Telegram'ga ogohlantirish |
 | `ANTHROPIC_API_KEY` | Claude kaliti; bo'lmasa AI o'chiq, qolgan hammasi ishlaydi |
@@ -178,6 +179,12 @@ Cheklovlar (SMS puli va begona raqamlarni kod bilan bosib tashlashdan himoya):
 
 Bir vaqtda kelgan so'rovlar navbat bilan tekshiriladi. Kod so'rovlari (raqam va vaqt) 2 kundan keyin
 bazadan o'chiriladi.
+
+Do'kon tekshiruvchilari O'zbekiston raqamiga SMS ololmaydi, shuning uchun `REVIEW_PHONE` raqami SMS'siz,
+doimiy `REVIEW_CODE` kodi bilan kiradi. Bitta raqam uchun cheklovlar unga ham amal qiladi (sutkasiga 10 ta kod,
+har biriga 5 urinish), shuning uchun kodni topib bo'lmaydi; bu kodlar `SMS_DAILY_LIMIT` ga kirmaydi va
+undan to'xtamaydi. Server noto'g'ri sozlamani (bittasi bo'sh, oson kod, admin raqami) qabul qilmaydi va ishga
+tushmaydi: sababi `docker compose logs api` da.
 
 ## Sun'iy intellekt (Claude)
 

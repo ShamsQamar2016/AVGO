@@ -52,12 +52,31 @@ export interface Config {
     mode: 'polling' | 'webhook' | 'off';
     webhookSecret: string;
   };
+  /**
+   * The sign-in for app store reviewers (REVIEW_PHONE, REVIEW_CODE): this number gets this fixed code instead of an
+   * SMS. Reviewers cannot receive an SMS in Uzbekistan, and the stores require a sign-in that always works.
+   */
+  review: { phone: string; code: string } | null;
   /** Where users reach the team: shown in the privacy policy and on the account deletion page. */
   support: {
     email: string;
     /** Normalized +998 number, or empty. */
     phone: string;
   };
+}
+
+/** REVIEW_PHONE and REVIEW_CODE: both or neither, a valid number that is not an admin's, and a code not easy to guess. */
+function reviewSignIn(env: NodeJS.ProcessEnv, adminPhones: string[]): Config['review'] {
+  const rawPhone = env.REVIEW_PHONE?.trim() ?? '';
+  const code = env.REVIEW_CODE?.trim() ?? '';
+  if (!rawPhone && !code) return null;
+  const phone = normalizePhone(rawPhone);
+  if (!phone) throw new Error('REVIEW_PHONE must be an Uzbek mobile number, e.g. +998901234567');
+  if (adminPhones.includes(phone)) throw new Error('REVIEW_PHONE must not be one of ADMIN_PHONES: reviewers get no admin rights');
+  // The code never changes, so it must not be one of the first an attacker would try.
+  const easy = new Set(code).size < 3 || '0123456789'.includes(code) || '9876543210'.includes(code);
+  if (!/^\d{6}$/.test(code) || easy) throw new Error('REVIEW_CODE must be 6 random digits (not 000000, 123456 and the like)');
+  return { phone, code };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -76,6 +95,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const corsRaw = env.CORS_ORIGINS?.trim();
   const corsOrigins = !corsRaw || corsRaw === '*' ? true : corsRaw.split(',').map((s) => s.trim()).filter(Boolean);
 
+  const adminPhones = (env.ADMIN_PHONES ?? '')
+    .split(',')
+    .map((p) => normalizePhone(p))
+    .filter((p): p is string => !!p);
+
   const telegramToken = env.TELEGRAM_BOT_TOKEN ?? '';
   const telegramMode = (env.TELEGRAM_MODE as Config['telegram']['mode']) ?? (telegramToken ? 'polling' : 'off');
 
@@ -90,10 +114,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     uploadDir: env.UPLOAD_DIR ?? './uploads',
     uploadsBaseUrl: (env.UPLOADS_BASE_URL ?? '/uploads').replace(/\/$/, ''),
     corsOrigins,
-    adminPhones: (env.ADMIN_PHONES ?? '')
-      .split(',')
-      .map((p) => normalizePhone(p))
-      .filter((p): p is string => !!p),
+    adminPhones,
     sms: {
       provider: env.SMS_PROVIDER === 'eskiz' ? 'eskiz' : 'console',
       devMode: bool(env.SMS_DEV_MODE, nodeEnv !== 'production'),
@@ -115,6 +136,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       mode: telegramToken ? telegramMode : 'off',
       webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? '',
     },
+    review: reviewSignIn(env, adminPhones),
     support: {
       email: (env.SUPPORT_EMAIL ?? '').trim(),
       phone: normalizePhone(env.SUPPORT_PHONE ?? '') ?? '',

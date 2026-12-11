@@ -1,5 +1,6 @@
 import { count, eq, gt } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadConfig } from '../src/config';
 import { loginTokens, otpCodes, users, vehicles } from '../src/db/schema';
 import { purgeExpired } from '../src/services/housekeeping';
 import { createTelegramBot, type TelegramBot } from '../src/services/telegram';
@@ -120,6 +121,82 @@ describe('OTP login', () => {
     }
     // No code was kept, so the user can retry at once.
     expect((await api('POST', '/auth/otp/request', { body: { phone } })).status).toBe(200);
+  });
+});
+
+describe('Store review sign-in', () => {
+  const REVIEW = { phone: '+998901112233', code: '583920' };
+
+  /** Runs `fn` with the review sign-in turned on, as REVIEW_PHONE and REVIEW_CODE would. */
+  async function withReview(fn: () => Promise<void>) {
+    await t.database.db.delete(otpCodes).where(eq(otpCodes.phone, REVIEW.phone));
+    t.ctx.config.review = { ...REVIEW };
+    try {
+      await fn();
+    } finally {
+      t.ctx.config.review = null;
+    }
+  }
+
+  it('signs the review number in with its fixed code and sends no SMS', () =>
+    withReview(async () => {
+      const smsBefore = t.sms.sent.length;
+      expect((await api('POST', '/auth/otp/request', { body: { phone: '90 111 22 33' } })).status).toBe(200);
+      expect(t.sms.sent).toHaveLength(smsBefore);
+
+      const wrong = await api('POST', '/auth/otp/verify', { body: { phone: REVIEW.phone, code: '111111' } });
+      expect(wrong.body.error.code).toBe('OTP_INVALID');
+      const res = await api('POST', '/auth/otp/verify', { body: { phone: REVIEW.phone, code: REVIEW.code } });
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({ phone: REVIEW.phone, isAdmin: false });
+    }));
+
+  it('keeps the limits for the review number, so its code cannot be guessed', () =>
+    withReview(async () => {
+      await pastCodes(REVIEW.phone, [0.1, 0.3, 0.5, 0.7, 0.9]);
+      const res = await api('POST', '/auth/otp/request', { body: { phone: REVIEW.phone } });
+      expect(res.status).toBe(429);
+      expect(res.body.error.code).toBe('RATE_LIMITED');
+    }));
+
+  it('works when the SMS budget is used up, and does not use it', () =>
+    withReview(async () => {
+      const limit = t.ctx.config.sms.dailyLimit;
+      const [sent] = await t.database.db
+        .select({ n: count() })
+        .from(otpCodes)
+        .where(gt(otpCodes.createdAt, new Date(Date.now() - 24 * HOUR)));
+      // No SMS left for today. (Another number is not tried here: that would use up the admins' alert, which
+      // the limit test below expects.)
+      t.ctx.config.sms.dailyLimit = sent!.n;
+      try {
+        expect((await api('POST', '/auth/otp/request', { body: { phone: REVIEW.phone } })).status).toBe(200);
+        // Room for one more SMS: the review code did not take it.
+        t.ctx.config.sms.dailyLimit = sent!.n + 1;
+        expect((await api('POST', '/auth/otp/request', { body: { phone: nextPhone() } })).status).toBe(200);
+      } finally {
+        t.ctx.config.sms.dailyLimit = limit;
+      }
+    }));
+
+  it('sends other numbers their SMS as before', () =>
+    withReview(async () => {
+      const phone = nextPhone();
+      expect((await api('POST', '/auth/otp/request', { body: { phone } })).status).toBe(200);
+      expect(t.sms.sent.at(-1)?.phone).toBe(phone);
+    }));
+
+  it('refuses a review setting that is incomplete, guessable or an admin number', () => {
+    const env = (extra: Record<string, string>) => ({ NODE_ENV: 'test', JWT_SECRET: 'x'.repeat(32), ADMIN_PHONES: '+998900000001', ...extra });
+    expect(loadConfig(env({})).review).toBeNull();
+    expect(loadConfig(env({ REVIEW_PHONE: '90 111 22 33', REVIEW_CODE: ' 583920 ' })).review).toEqual(REVIEW);
+    expect(() => loadConfig(env({ REVIEW_PHONE: '+998901112233' }))).toThrow(/REVIEW_CODE/);
+    expect(() => loadConfig(env({ REVIEW_CODE: '583920' }))).toThrow(/REVIEW_PHONE/);
+    expect(() => loadConfig(env({ REVIEW_PHONE: '12345', REVIEW_CODE: '583920' }))).toThrow(/REVIEW_PHONE/);
+    for (const code of ['000000', '123456', '654321', '121212', '58392', '58392a']) {
+      expect(() => loadConfig(env({ REVIEW_PHONE: '+998901112233', REVIEW_CODE: code }))).toThrow(/REVIEW_CODE/);
+    }
+    expect(() => loadConfig(env({ REVIEW_PHONE: '+998900000001', REVIEW_CODE: '583920' }))).toThrow(/ADMIN_PHONES/);
   });
 });
 

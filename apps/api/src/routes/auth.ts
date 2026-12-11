@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { otpRequestSchema, otpVerifySchema, telegramWebAppSchema, type AuthResponse } from '@avgo/shared';
-import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
 import { loginTokens, otpCodes, users } from '../db/schema';
@@ -35,7 +35,10 @@ export function authRoutes(app: FastifyInstance, ctx: AppContext) {
 
   app.post('/auth/otp/request', { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (request) => {
     const { phone } = parse(otpRequestSchema, request.body);
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    // The app store reviewers' number gets its fixed code and no SMS. The limits below still apply to it, so its
+    // code cannot be guessed: at most 10 codes a day with 5 tries each.
+    const review = config.review?.phone === phone ? config.review : null;
+    const code = review?.code ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
 
     const id = await db.transaction(async (tx) => {
       // One code request at a time, so parallel requests cannot slip past the limits together.
@@ -56,10 +59,15 @@ export function authRoutes(app: FastifyInstance, ctx: AppContext) {
         throw new AppError(429, 'RATE_LIMITED', 'Too many codes');
       }
 
-      // The SMS budget for all numbers together: past it, sign-in goes on through Telegram.
-      const [sent] = await tx.select({ n: count() }).from(otpCodes).where(gt(otpCodes.createdAt, new Date(now - DAY_MS)));
+      // The SMS budget for all numbers together: past it, sign-in goes on through Telegram. The reviewers' codes
+      // are not SMS: they neither count nor stop.
+      const notReview = config.review ? ne(otpCodes.phone, config.review.phone) : undefined;
+      const [sent] = await tx
+        .select({ n: count() })
+        .from(otpCodes)
+        .where(and(gt(otpCodes.createdAt, new Date(now - DAY_MS)), notReview));
       const limit = config.sms.dailyLimit;
-      if (sent!.n >= limit) {
+      if (!review && sent!.n >= limit) {
         if (now - smsLimitAlertedAt >= SMS_LIMIT_ALERT_EVERY_MS) {
           smsLimitAlertedAt = now;
           request.log.error({ sent: sent!.n, limit }, 'Daily SMS limit reached: sign-in codes are not sent (SMS_DAILY_LIMIT)');
@@ -75,12 +83,16 @@ export function authRoutes(app: FastifyInstance, ctx: AppContext) {
       return row!.id;
     });
 
-    try {
-      await ctx.sms.send(phone, config.sms.template.replace('{code}', code));
-    } catch (err) {
-      request.log.error({ err }, 'OTP SMS failed');
-      await db.delete(otpCodes).where(eq(otpCodes.id, id));
-      throw new AppError(502, 'SMS_FAILED', 'Could not send SMS');
+    if (review) {
+      request.log.info('Sign-in code for the app store review number (REVIEW_PHONE): no SMS sent');
+    } else {
+      try {
+        await ctx.sms.send(phone, config.sms.template.replace('{code}', code));
+      } catch (err) {
+        request.log.error({ err }, 'OTP SMS failed');
+        await db.delete(otpCodes).where(eq(otpCodes.id, id));
+        throw new AppError(502, 'SMS_FAILED', 'Could not send SMS');
+      }
     }
     return { ok: true as const, retryAfterSec: OTP_RESEND_SEC, ...(config.sms.devMode ? { devCode: code } : {}) };
   });
