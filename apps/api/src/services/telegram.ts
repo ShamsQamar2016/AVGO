@@ -166,6 +166,17 @@ export function createTelegramBot(ctx: AppContext): TelegramBot {
         { command: 'help', description: 'Yordam / Помощь' },
       ])
       .catch((err: unknown) => log.warn({ err }, 'setMyCommands failed'));
+    // What Telegram shows in an empty chat before /start and in the bot's profile: Uzbek by default, Russian
+    // for Russian-language apps. Saves setting them by hand in @BotFather.
+    for (const lang of ['uz', 'ru'] as const) {
+      const other = lang === 'uz' ? {} : { language_code: lang };
+      await bot.api
+        .setMyDescription(t(lang, 'bot.description'), other)
+        .catch((err: unknown) => log.warn({ err, lang }, 'setMyDescription failed'));
+      await bot.api
+        .setMyShortDescription(t(lang, 'bot.shortDescription'), other)
+        .catch((err: unknown) => log.warn({ err, lang }, 'setMyShortDescription failed'));
+    }
     if (webAppHttps) {
       await bot.api
         .setChatMenuButton({ menu_button: { type: 'web_app', text: 'AVGO', web_app: { url: config.webAppUrl } } })

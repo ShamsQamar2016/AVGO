@@ -385,6 +385,8 @@ export const uz = {
   'bot.loginConfirmed': '✅ Kirish tasdiqlandi. Brauzer yoki ilovaga qayting.',
   'bot.loginExpired': 'Havola eskirgan. Saytda qaytadan urinib ko\'ring.',
   'bot.help': "AVGO bilan ishlash uchun pastdagi «AVGO'ni ochish» tugmasini bosing. Savollar bo'lsa, shu yerga yozing.",
+  'bot.description': "AVGO — avtoservislar, ehtiyot qismlar va ustalar platformasi.\n\n🔧 Servis toping va navbatga yoziling\n🛒 Ehtiyot qism buyurtma qiling yoki so'rov qoldiring\n🤖 AI yordamchidan maslahat oling\n\nBoshlash uchun pastdagi tugmani bosing.",
+  'bot.shortDescription': 'Avtoservislar, ehtiyot qismlar va ustalar: navbat, buyurtma va AI yordamchi.',
   'bot.loginConfirmQuestion': "AVGO'ga kirishni tasdiqlaysizmi?\n\nAgar kirishni o'zingiz boshlamagan bo'lsangiz, «Bekor qilish»ni bosing.",
   'bot.loginConfirmButton': '✅ Tasdiqlash',
   'bot.loginCancelButton': '❌ Bekor qilish',
