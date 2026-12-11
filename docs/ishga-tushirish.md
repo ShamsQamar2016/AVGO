@@ -130,13 +130,16 @@ Kerak: server IP, bot token, Anthropic kaliti (Eskiz keyin qo'shilsa ham bo'ladi
 
 ## 5. Mobil ilova (Birga, 3–4 hafta)
 
-- [ ] **Men:** do'kon materiallari — ikonka 512×512, reklama rasmi 1024×500, telefon skrinshotlari, o'zbekcha va
-  ruscha tavsif, «Data safety» anketasi uchun javoblar loyihasi (maxfiylik siyosati asosida).
+- [x] **Men:** do'kon materiallari tayyor — [play-store/README.md](play-store/README.md): ikonka 512×512, banner
+  1024×500, 7 tadan skrinshot (o'zbekcha va ruscha), tavsiflar, «Data safety» va boshqa anketalar uchun javoblar.
+- [ ] **Siz:** Google tekshiruvchilari uchun test kirishi: serverdagi `.env` ga `REVIEW_PHONE` (o'zingizning,
+  boshqa hech kim ishlatmaydigan raqam) va `REVIEW_CODE` (tasodifiy 6 raqam), keyin `docker compose up -d`.
+  Bu raqamga SMS ketmaydi, kodi doim bir xil. Batafsil: play-store/README.md → «App access».
 - [ ] **Birga:** Expo'ga ulanish (kalitni xavfsiz forma orqali so'rayman), `cd apps/mobile && eas init`.
 - [ ] Sinov APK: `eas build -p android --profile preview` → telefoningizga o'rnatib tekshiramiz.
 - [ ] Play Console'da ilova sahifasi: maxfiylik siyosati — `https://avgo.uz/privacy`; hisobni o'chirish —
-  `https://avgo.uz/delete-account` (ilovada: Kabinet → «Hisobni o'chirish»). Kontent reytingi, maqsadli
-  auditoriya va «Data safety» anketalarini birga to'ldiramiz.
+  `https://avgo.uz/delete-account` (ilovada: Kabinet → «Hisobni o'chirish»). App access, kontent reytingi,
+  maqsadli auditoriya va «Data safety» anketalarini play-store/README.md dagi javoblar bilan birga to'ldiramiz.
 - [ ] `eas build -p android --profile production` → yopiq sinov (closed testing) treki → 12+ sinovchini taklif
   qilish → **14 kun** (sinovchilar ilovadan haqiqatan foydalansin).
 - [ ] Production'ga ariza → Google ko'rib chiqadi (odatda bir necha kun) → hammaga chiqadi.
@@ -162,3 +165,5 @@ Kerak: server IP, bot token, Anthropic kaliti (Eskiz keyin qo'shilsa ham bo'ladi
 - [x] Har push'da GitHub Actions (CI) turlarni, ESLint'ni, testlarni, kutubxonalardagi ma'lum zaifliklarni va Docker
   yig'ilishini tekshiradi; dushanba kunlari ham o'zi ishlaydi. Natija: repozitoriydagi **Actions** bo'limi.
 - [x] Domen `avgo.uz`.
+- [x] Google Play uchun: tekshiruvchilarga SMS'siz test kirishi (`REVIEW_PHONE`, `REVIEW_CODE`) va ilovaning
+  keraksiz «boshqa ilovalar ustida chiqish» ruxsati o'chirildi.
