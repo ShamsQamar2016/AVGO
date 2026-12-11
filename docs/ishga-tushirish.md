@@ -27,16 +27,17 @@ Play akkauntini 1-bosqichdayoq ochamiz.
 
 ## 0. Qarorlar (Siz, bugun)
 
-- [ ] **Xizmat kimning nomidan ishlaydi:** mavjud YaTT yoki MChJ, yoki yangisini ochasiz. Shaxsiy ma'lumotlar
-  reyestriga ariza, Eskiz shartnomasi va maxfiylik siyosatidagi xizmat egasi nomi shunga bog'liq.
-- [ ] **Google Play akkaunt turi:**
+- [x] **Xizmat kimning nomidan ishlaydi:** mavjud MChJ nomidan. Shaxsiy ma'lumotlar reyestriga ariza, Eskiz
+  shartnomasi va maxfiylik siyosatidagi xizmat egasi nomi shunga bog'liq (nomi va STIR 4-bosqichda kerak).
+- [x] **Google Play akkaunt turi:** shaxsiy.
   - **shaxsiy** — tez ochiladi, lekin ilovani hammaga chiqarishdan oldin yopiq sinov shart: kamida 12 sinovchi
     14 kun uzluksiz qatnashadi, keyin production'ga ariza beriladi;
   - **tashkilot** — bu talab yo'q, lekin MChJ va D-U-N-S raqami kerak (bepul, olish bir necha hafta).
   - Tavsiya: MChJ va D-U-N-S tayyor bo'lmasa — shaxsiy akkaunt.
-- [ ] **Aloqa ma'lumotlari:** qo'llab-quvvatlash emaili va telefoni. Ular maxfiylik siyosati, hisobni o'chirish
-  sahifasi va do'kon sahifasida ko'rinadi. `support@avgo.uz` uchun domen pochtasi kerak (TuronCloud pochta
-  xizmati yoki Yandex 360); bo'lmasa mavjud pochtangizni yozamiz.
+- [x] **Aloqa ma'lumotlari:** qo'llab-quvvatlash emaili va telefoni tanlandi; ular repozitoriyga emas, 2-bosqichda
+  serverdagi `.env` ga (`SUPPORT_EMAIL`, `SUPPORT_PHONE`) yoziladi. Ular maxfiylik siyosati, hisobni o'chirish
+  sahifasi va do'kon sahifasida ko'rinadi. Keyinchalik domen pochtasiga (`support@avgo.uz`) o'tish mumkin:
+  `.env` dagi bitta qatorni o'zgartirish kifoya.
 
 ## 1. Hisoblar va xaridlar (Siz, bir vaqtda, 1–3 kun)
 
