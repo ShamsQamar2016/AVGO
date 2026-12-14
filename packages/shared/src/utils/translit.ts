@@ -62,7 +62,11 @@ const PROTECTED_WORDS = [
   'Anthropic', 'Claude', 'Eskiz', 'OpenStreetMap', 'IP', 'HTTPS',
 ];
 const PROTECTED_RE = new RegExp(
-  `(\\{[^}]+\\}|https?:\\/\\/\\S+|@[A-Za-z0-9_]+|\\b(?:${PROTECTED_WORDS.map((w) => w.replace(/\s/g, '\\s')).join('|')})\\b)`,
+  // Longest first: "Google Play" must win over "Google".
+  `(\\{[^}]+\\}|https?:\\/\\/\\S+|@[A-Za-z0-9_]+|\\b(?:${[...PROTECTED_WORDS]
+    .sort((a, b) => b.length - a.length)
+    .map((w) => w.replace(/\s/g, '\\s'))
+    .join('|')})\\b)`,
   'g',
 );
 

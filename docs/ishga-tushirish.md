@@ -138,6 +138,13 @@ Kerak: server IP, bot token, Anthropic kaliti (Eskiz keyin qo'shilsa ham bo'ladi
   Bu raqamga SMS ketmaydi, kodi doim bir xil. Batafsil: play-store/README.md → «App access».
 - [ ] **Birga:** Expo'ga ulanish (kalitni xavfsiz forma orqali so'rayman), `cd apps/mobile && eas init`.
 - [ ] Sinov APK: `eas build -p android --profile preview` → telefoningizga o'rnatib tekshiramiz.
+- [x] **Men:** sayt Android telefondan kirganlarga ilovani taklif qiladi (tepada banner va `/download` sahifasi).
+  `ANDROID_APP_URL` bo'sh turguncha o'chiq.
+- [ ] **Birga:** APK'ni saytda tarqatish (Google Play'ni kutmasdan): GitHub → Actions → **Publish APK** → serverdagi
+  `.env` ga `ANDROID_APP_URL=https://github.com/ShamsQamar2016/AVGO/releases/latest/download/avgo.apk` →
+  `docker compose up -d`. Google Play'da chiqqach havolani Play sahifasiga almashtiramiz.
+  Muhim: APK tarqatilgan bo'lsa, Play'ga birinchi yuklashda imzolash kalitini EAS kaliti bilan bir xil qilamiz,
+  aks holda saytdan o'rnatganlar ilovani Play'dan yangilay olmaydi.
 - [ ] Play Console'da ilova sahifasi: maxfiylik siyosati — `https://avgo.uz/privacy`; hisobni o'chirish —
   `https://avgo.uz/delete-account` (ilovada: Kabinet → «Hisobni o'chirish»). App access, kontent reytingi,
   maqsadli auditoriya va «Data safety» anketalarini play-store/README.md dagi javoblar bilan birga to'ldiramiz.

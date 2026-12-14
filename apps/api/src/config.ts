@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { normalizePhone } from '@avgo/shared';
+import { normalizePhone, type AndroidAppDto } from '@avgo/shared';
 
 function bool(value: string | undefined, fallback: boolean): boolean {
   if (value === undefined || value === '') return fallback;
@@ -63,6 +63,8 @@ export interface Config {
     /** Normalized +998 number, or empty. */
     phone: string;
   };
+  /** ANDROID_APP_URL: the website offers the app to Android visitors once it is set. */
+  androidApp: AndroidAppDto | null;
 }
 
 /** REVIEW_PHONE and REVIEW_CODE: both or neither, a valid number that is not an admin's, and a code not easy to guess. */
@@ -77,6 +79,22 @@ function reviewSignIn(env: NodeJS.ProcessEnv, adminPhones: string[]): Config['re
   const easy = new Set(code).size < 3 || '0123456789'.includes(code) || '9876543210'.includes(code);
   if (!/^\d{6}$/.test(code) || easy) throw new Error('REVIEW_CODE must be 6 random digits (not 000000, 123456 and the like)');
   return { phone, code };
+}
+
+/** ANDROID_APP_URL: the app's Google Play page, or the APK file while the app is not on Google Play yet. */
+function androidApp(env: NodeJS.ProcessEnv): AndroidAppDto | null {
+  const raw = env.ANDROID_APP_URL?.trim() ?? '';
+  if (!raw) return null;
+  let url: URL | null = null;
+  try {
+    url = new URL(raw);
+  } catch {
+    // Reported below.
+  }
+  if (url?.protocol !== 'https:' || !url.hostname) {
+    throw new Error('ANDROID_APP_URL must be an https:// link: the Google Play page of the app or its APK file');
+  }
+  return { url: url.href, store: url.hostname === 'play.google.com' ? 'play' : 'apk' };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -141,5 +159,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       email: (env.SUPPORT_EMAIL ?? '').trim(),
       phone: normalizePhone(env.SUPPORT_PHONE ?? '') ?? '',
     },
+    androidApp: androidApp(env),
   };
 }

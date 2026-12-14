@@ -138,6 +138,7 @@ Muammolar jurnali: `/var/log/avgo-monitor.log`.
 | `SMS_DEV_MODE` | `true` bo'lsa kod API javobida ko'rinadi — **ochiq serverda doim `false`** |
 | `SMS_DAILY_LIMIT` | Sutkada yuboriladigan SMS kodlar, hamma raqamlar uchun (standart 300). Tugasa, kirish Telegram orqali davom etadi, adminlarga Telegram'da xabar keladi |
 | `REVIEW_PHONE`, `REVIEW_CODE` | Google Play va App Store tekshiruvchilari uchun kirish: shu raqam shu doimiy kod bilan kiradi, unga SMS ketmaydi. Raqam sizniki bo'lsin, kod — tasodifiy 6 raqam ([docs/play-store](docs/play-store/README.md)) |
+| `ANDROID_APP_URL` | Android ilovasi havolasi (Google Play sahifasi yoki APK fayli). To'ldirilsa, sayt Android telefondan kirganlarga ilovani taklif qiladi |
 | `BACKUP_KEEP_DAYS` | Zaxiralar necha kun saqlanadi: 1–30 (standart 14) |
 | `MONITOR_PING_URL`, `BACKUP_PING_URL` | Healthchecks.io ping manzillari: sayt va zaxira haqida Telegram'ga ogohlantirish |
 | `ANTHROPIC_API_KEY` | Claude kaliti; bo'lmasa AI o'chiq, qolgan hammasi ishlaydi |
@@ -214,6 +215,18 @@ eas submit -p android                            # do'konga yuborish
 ```
 
 `apps/mobile/eas.json` dagi `EXPO_PUBLIC_API_URL` va `EXPO_PUBLIC_WEB_URL` haqiqiy domen bo'lishi kerak.
+
+### Ilovani saytda taklif qilish
+
+`.env` dagi `ANDROID_APP_URL` to'ldirilsa, sayt Android telefondan kirganlarga ilovani taklif qiladi: sahifa
+tepasida banner (yopilsa 2 hafta chiqmaydi, Telegram Mini App ichida chiqmaydi) va `/download` sahifasi.
+
+- Google Play'ga chiqquncha — APK: `eas build -p android --profile preview` → GitHub → Actions → **Publish APK**
+  (Expo havolasi va versiya) → `ANDROID_APP_URL=https://github.com/ShamsQamar2016/AVGO/releases/latest/download/avgo.apk`
+  → `docker compose up -d`. `/download` sahifasi o'rnatish qadamlarini ko'rsatadi.
+- Google Play'da chiqqach: `ANDROID_APP_URL=https://play.google.com/store/apps/details?id=uz.avgo.app`.
+- APK saytda tarqatilgan bo'lsa, Google Play'ga birinchi yuklashda ilova imzolash kaliti (Play App Signing)
+  EAS kaliti bilan bir xil qilinadi. Aks holda saytdan o'rnatganlar ilovani Play'dan yangilay olmaydi.
 
 ## Ishga tushirish rejasi
 

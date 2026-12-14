@@ -313,6 +313,12 @@ export interface AiStatusDto {
   model: string | null;
 }
 
+/** Where Android users get the mobile app: its Google Play page, or the APK file before it is on Google Play. */
+export interface AndroidAppDto {
+  url: string;
+  store: 'play' | 'apk';
+}
+
 export interface MetaDto {
   version: string;
   ai: AiStatusDto;
@@ -320,4 +326,6 @@ export interface MetaDto {
   smsDevMode: boolean;
   /** How to reach the team (privacy policy, account deletion help). */
   support: { email: string | null; phone: string | null };
+  /** Null until the app can be downloaded: then the website offers it to Android visitors. */
+  androidApp: AndroidAppDto | null;
 }

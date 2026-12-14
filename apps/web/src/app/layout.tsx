@@ -2,6 +2,7 @@ import { createT } from '@avgo/shared';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
+import { AppBanner } from '@/components/app-banner';
 import { BottomNav } from '@/components/bottom-nav';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {TELEGRAM_BOOT_SCRIPT}
         </Script>
         <Providers lang={lang} chosen={chosen}>
+          <AppBanner />
           <Header />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-4 sm:px-6 sm:pt-6 md:pb-12">{children}</main>
           <Footer />

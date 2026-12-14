@@ -1,0 +1,60 @@
+# Puts an Android APK built by Expo (EAS) on GitHub Releases, so the website can offer it before the app is
+# on Google Play: ANDROID_APP_URL=https://github.com/ShamsQamar2016/AVGO/releases/latest/download/avgo.apk
+# always leads to the newest one. Run it from Actions → Publish APK → Run workflow.
+name: Publish APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'Expo build link (https://expo.dev/artifacts/eas/....apk)'
+        required: true
+      version:
+        description: 'App version, e.g. 0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check the inputs
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$APK_URL" =~ ^https://expo\.dev/artifacts/eas/[A-Za-z0-9_-]+\.apk$ ]] || { echo "apk_url must be an Expo build link"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must look like 0.1.0"; exit 1; }
+
+      - name: Download and check the APK
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          curl -fsSL --retry 3 -o avgo.apk "$APK_URL"
+          unzip -tq avgo.apk > /dev/null
+          unzip -l avgo.apk | grep -q AndroidManifest.xml
+          # The owner builds more than one app on Expo: make sure this one is AVGO.
+          AAPT=$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/aapt 2> /dev/null | sort -V | tail -1)
+          if [[ -n "$AAPT" ]]; then
+            PACKAGE=$("$AAPT" dump badging avgo.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+            [[ "$PACKAGE" == "uz.avgo.app" ]] || { echo "This APK is $PACKAGE, not AVGO (uz.avgo.app)"; exit 1; }
+          else
+            echo "::warning::aapt was not found, so the package name was not checked"
+          fi
+          sha256sum avgo.apk | tee avgo.apk.sha256
+          ls -la avgo.apk
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" avgo.apk avgo.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "AVGO $VERSION (Android)" \
+            --notes "Android APK. How to install: the /download page of the website." \
+            --latest

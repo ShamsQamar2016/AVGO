@@ -23,6 +23,7 @@ export function Footer() {
           <Link className="block font-semibold text-brand-700 hover:text-brand-800" href="/dashboard/new">{t('home.forBusinessButton')}</Link>
           <Link className="block text-slate-600 hover:text-brand-700" href="/dashboard">{t('nav.business')}</Link>
           <Link className="block text-slate-600 hover:text-brand-700" href="/me">{t('nav.profile')}</Link>
+          <Link className="block text-slate-600 hover:text-brand-700" href="/download">{t('getApp.link')}</Link>
         </div>
       </div>
       <div className="flex justify-center gap-4 border-t border-slate-100 py-4 text-xs text-slate-400">

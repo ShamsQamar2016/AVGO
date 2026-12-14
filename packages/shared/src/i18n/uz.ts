@@ -515,6 +515,19 @@ export const uz = {
   'privacy.consent': 'Davom etib, shaxsiy ma\'lumotlaringiz {link} asosida qayta ishlanishiga rozilik bildirasiz.',
   'privacy.consentLink': '«Maxfiylik siyosati»',
   'support.title': 'Aloqa',
+  'getApp.link': 'Mobil ilova',
+  'getApp.title': 'AVGO mobil ilovasi',
+  'getApp.lead': 'Servisga navbat, ehtiyot qism buyurtmasi va sotuvchilar javobi haqida bildirishnomalar — doim telefoningizda.',
+  'getApp.play': "Google Play'dan yuklab olish",
+  'getApp.apk': 'Android uchun yuklab olish',
+  'getApp.apkNote': "Ilova hozircha shu yerdan yuklab olinadi, Google Play'da tez orada chiqadi.",
+  'getApp.howTitle': "Qanday o'rnatiladi",
+  'getApp.steps': "Yuqoridagi tugmani bosing, fayl yuklab olinadi.\nYuklab olingan faylni oching.\nTelefon ruxsat so'rasa, «Sozlamalar»ni bosing va shu brauzerdan ilova o'rnatishga ruxsat bering.\n«O'rnatish»ni bosing, keyin AVGO ilovasini oching.",
+  'getApp.soon': "Ilova tez orada Google Play'da chiqadi. Hozircha sayt yoki Telegram orqali foydalaning.",
+  'getApp.ios': 'iOS uchun ilova keyinroq chiqadi. Hozircha sayt yoki Telegram orqali foydalaning.',
+  'getApp.bannerTitle': 'AVGO ilovasi',
+  'getApp.bannerText': 'Navbat va buyurtmalar telefoningizda',
+  'getApp.bannerButton': 'Yuklab olish',
 } as const;
 
 export type I18nKey = keyof typeof uz;

@@ -175,7 +175,10 @@ function Profile() {
         </Button>
         <DeleteAccountButton businessCount={businesses.data?.length ?? 0} />
       </div>
-      <p className="text-center text-sm">
+      <p className="flex justify-center gap-4 text-sm">
+        <Link href="/download" className="hide-in-tg text-slate-500 hover:text-slate-800">
+          {t('getApp.link')}
+        </Link>
         <Link href="/privacy" className="text-slate-500 hover:text-slate-800">
           {t('privacy.title')}
         </Link>
