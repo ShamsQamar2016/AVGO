@@ -7,7 +7,7 @@
 #
 # Sets the Tashkent time zone, installs Docker and rsync, turns on automatic security updates
 # (with a night-time reboot when one is needed), opens only SSH, HTTP and HTTPS in the firewall,
-# adds swap so the website can be built with 4 GB of memory, writes .env with random secrets and
+# adds swap so the website can be built on a small server (2 GB of memory is enough), writes .env with random secrets and
 # the answers to its questions, schedules the daily backup and starts the stack.
 # Messages are in Uzbek: the server's owner reads them.
 set -euo pipefail

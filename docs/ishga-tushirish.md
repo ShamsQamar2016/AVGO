@@ -46,8 +46,9 @@ Play akkauntini 1-bosqichdayoq ochamiz.
   Enable. Kutubxonalarda yangi zaiflik topilsa, GitHub pochtaga xabar beradi.
 - [ ] **Server (VPS)** — **O'zbekistondagi data-markazda** bo'lishi shart: «Shaxsga doir ma'lumotlar
   to'g'risida»gi Qonunga ko'ra fuqarolarning shaxsiy ma'lumotlari O'zbekiston hududidagi serverlarda
-  saqlanadi (maxfiylik siyosatida ham shunday yozilgan). Talab: Ubuntu 24.04, 2 vCPU, 4 GB RAM, 40 GB SSD,
-  ochiq IPv4, oylik to'lov. Tarif tanlashda ikkilansangiz, tariflar skrinshotini yuboring.
+  saqlanadi (maxfiylik siyosatida ham shunday yozilgan). Talab: Ubuntu 24.04, 2 vCPU, kamida 2 GB RAM
+  (4 GB qulayroq; boshlashga 2 GB yetadi, mijozlar ko'paysa tarifni panelda oshiramiz), 40 GB SSD, ochiq IPv4,
+  oylik to'lov. Tarif tanlashda ikkilansangiz, tariflar skrinshotini yuboring.
   Menga yuborasiz: **server IP manzili**. Root parolini chatga yozmang.
 - [ ] **Telegram bot:** @BotFather → `/newbot` → nomi `AVGO` → username (oxiri `bot` bilan, masalan
   `avgo_uz_bot`). Token'ni saqlab qo'ying, chatga yozmang. Menga yuborasiz: **bot username**.
