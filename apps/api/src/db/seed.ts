@@ -935,7 +935,7 @@ export async function seedDemo(db: Db, now: Date = new Date()): Promise<SeedSumm
 export async function wipeAllData(db: Db): Promise<void> {
   await db.execute(sql`
     truncate table
-      users, otp_codes, login_tokens, media, vehicles, businesses, service_offerings, bookings,
+      users, otp_codes, login_tokens, media, media_files, vehicles, businesses, service_offerings, bookings,
       listings, listing_compat, orders, part_requests, offers, reviews, notifications, ai_usage
     restart identity cascade
   `);

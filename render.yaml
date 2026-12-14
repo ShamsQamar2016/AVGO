@@ -1,0 +1,132 @@
+# Render Blueprint: the API, the website and PostgreSQL, in Frankfurt.
+# Set up once: dashboard.render.com -> New -> Blueprint -> this repository (README: "Render'da ishga tushirish").
+#
+# Paid plans: the services never sleep and the database is not deleted after 30 days (free ones do both).
+# Two starter services (~$7 a month each) and a basic-256mb database (~$6) with 5 GB of storage ($0.30 per GB):
+# about $22 a month in all. A Hobby workspace includes 5 GB of outbound traffic and 500 build minutes a month;
+# more is billed on top.
+#
+# "sync: false" values are asked for once, when the Blueprint is created (leave the optional ones empty); later
+# they are changed on the service's Environment page. Secrets never go into this file.
+#
+# The privacy policy says where the data is kept: when this moves to a server in Uzbekistan
+# (docker-compose.yml), change it there too.
+
+databases:
+  - name: avgo-db
+    plan: basic-256mb
+    region: frankfurt
+    databaseName: avgo
+    user: avgo
+    postgresMajorVersion: "16"
+    # The photos are kept in the database too (UPLOAD_STORAGE=db). Storage grows in 5 GB steps and never shrinks.
+    diskSizeGB: 5
+    # No access from the internet: only the services reach it, over Render's private network.
+    ipAllowList: []
+
+services:
+  # API, Telegram bot and the photos.
+  - type: web
+    name: avgo-api
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # The API and its database (deploy/monitor.sh checks the same route on our own server).
+    healthCheckPath: /health
+    # A commit goes live only after GitHub's checks (.github/workflows/ci.yml) pass on it.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+        - .npmrc
+        - tsconfig.base.json
+      ignoredPaths:
+        - apps/api/test/**
+        - "**/*.md"
+    envVars:
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: avgo-db
+          property: connectionString
+      - key: PUBLIC_URL
+        value: https://avgo.uz
+      - key: CORS_ORIGINS
+        value: https://avgo.uz
+      # Render's disk is wiped on every deploy: the photos go into the database.
+      - key: UPLOAD_STORAGE
+        value: db
+      # The visitor's address for the request limits: Render's edge sets this header, and X-Forwarded-For can be
+      # forged there.
+      - key: CLIENT_IP_HEADER
+        value: true-client-ip
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TELEGRAM_MODE
+        value: webhook
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      # From @BotFather: the token (secret) and the bot's username without @.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      # Phones that get the admin panel, comma-separated: +998901234567,+998935554433.
+      - key: ADMIN_PHONES
+        sync: false
+      # Shown in the privacy policy and on /delete-account; the app stores require a contact.
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: SUPPORT_PHONE
+        sync: false
+      # Eskiz.uz sign-in: with both set, sign-in codes go out by SMS (empty: sign-in through Telegram only).
+      - key: ESKIZ_EMAIL
+        sync: false
+      - key: ESKIZ_PASSWORD
+        sync: false
+      # console.anthropic.com: without it the AI features stay off.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Added later on the Environment page, as README says: REVIEW_PHONE and REVIEW_CODE (store review),
+      # ANDROID_APP_URL (the app on the website), SMS_TEMPLATE (if Eskiz approves another text).
+
+  # The website and the Telegram Mini App. It passes /api, /uploads, /telegram and /health on to the API
+  # (next.config.ts), so the site, the app and the bot all use the one address https://avgo.uz.
+  - type: web
+    name: avgo-web
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    # A file the server sends without the API: the website stays up while the API restarts.
+    healthCheckPath: /manifest.webmanifest
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/web/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+        - .npmrc
+        - tsconfig.base.json
+      ignoredPaths:
+        - "**/*.md"
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: PUBLIC_URL
+        value: https://avgo.uz
+      # The API's private address (host:port). Render also passes it to the Docker build, where the rewrites
+      # are fixed.
+      - key: API_INTERNAL_URL
+        fromService:
+          name: avgo-api
+          type: web
+          property: hostport

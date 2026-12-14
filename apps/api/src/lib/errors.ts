@@ -62,6 +62,12 @@ export function registerErrorHandler(app: FastifyInstance): void {
     if (status >= 400 && status < 500) {
       return reply.status(status).send({ error: { code: 'VALIDATION', message: fastifyError.message } });
     }
+    // The connection closed while the body was still coming (a dropped mobile connection, or the request
+    // timeout ended it): nobody is left to answer and nothing is wrong with the server, so it is no error.
+    if (fastifyError.code === 'ECONNRESET' && error.message === 'aborted') {
+      request.log.info('The connection closed before the request finished');
+      return reply.status(400).send({ error: { code: 'ABORTED', message: 'Request aborted' } });
+    }
     request.log.error({ err: error }, 'Unhandled error');
     return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Internal server error' } });
   });

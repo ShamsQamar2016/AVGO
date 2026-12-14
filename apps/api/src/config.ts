@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { normalizePhone, type AndroidAppDto } from '@avgo/shared';
 
 function bool(value: string | undefined, fallback: boolean): boolean {
@@ -22,9 +22,16 @@ export interface Config {
   /** Telegram Mini App URL (defaults to publicUrl). */
   webAppUrl: string;
   uploadDir: string;
+  /** UPLOAD_STORAGE: photos on the disk (UPLOAD_DIR) or in the database (hosts with no lasting disk, e.g. Render). */
+  uploadStorage: 'disk' | 'db';
   /** URL prefix the uploaded files are served under. */
   uploadsBaseUrl: string;
   corsOrigins: string[] | true;
+  /**
+   * CLIENT_IP_HEADER: a header the host's edge sets to the visitor's address (Render: true-client-ip), for the
+   * request limits. Empty: the address comes from X-Forwarded-For, as the server's own proxy (Caddy) sets it.
+   */
+  clientIpHeader: string;
   adminPhones: string[];
   sms: {
     provider: 'console' | 'eskiz';
@@ -50,6 +57,7 @@ export interface Config {
     token: string;
     username: string;
     mode: 'polling' | 'webhook' | 'off';
+    /** Telegram accepts only A-Z, a-z, 0-9, _ and - here; see telegramSecret(). */
     webhookSecret: string;
   };
   /**
@@ -97,6 +105,21 @@ function androidApp(env: NodeJS.ProcessEnv): AndroidAppDto | null {
   return { url: url.href, store: url.hostname === 'play.google.com' ? 'play' : 'apk' };
 }
 
+/**
+ * TELEGRAM_WEBHOOK_SECRET as Telegram accepts it (1-256 of A-Z, a-z, 0-9, _ and -). Hosts generate secrets in
+ * base64 (Render's generateValue), with + / and =: such a value is used through its SHA-256 instead.
+ */
+export function telegramSecret(raw: string): string {
+  if (!raw || /^[A-Za-z0-9_-]{1,256}$/.test(raw)) return raw;
+  return createHash('sha256').update(raw).digest('hex');
+}
+
+function uploadStorage(env: NodeJS.ProcessEnv): Config['uploadStorage'] {
+  const raw = env.UPLOAD_STORAGE?.trim().toLowerCase() || 'disk';
+  if (raw !== 'disk' && raw !== 'db') throw new Error('UPLOAD_STORAGE must be "disk" or "db"');
+  return raw;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const nodeEnv = (env.NODE_ENV === 'production' || env.NODE_ENV === 'test' ? env.NODE_ENV : 'development') as Config['env'];
   const publicUrl = (env.PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -130,11 +153,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     publicUrl,
     webAppUrl: (env.WEBAPP_URL ?? publicUrl).replace(/\/$/, ''),
     uploadDir: env.UPLOAD_DIR ?? './uploads',
+    uploadStorage: uploadStorage(env),
     uploadsBaseUrl: (env.UPLOADS_BASE_URL ?? '/uploads').replace(/\/$/, ''),
     corsOrigins,
+    clientIpHeader: (env.CLIENT_IP_HEADER ?? '').trim().toLowerCase(),
     adminPhones,
     sms: {
-      provider: env.SMS_PROVIDER === 'eskiz' ? 'eskiz' : 'console',
+      // Unset: Eskiz once its sign-in is given, so a host's settings page needs no extra switch.
+      provider: (env.SMS_PROVIDER?.trim() || (env.ESKIZ_EMAIL && env.ESKIZ_PASSWORD ? 'eskiz' : 'console')) === 'eskiz' ? 'eskiz' : 'console',
       devMode: bool(env.SMS_DEV_MODE, nodeEnv !== 'production'),
       eskizEmail: env.ESKIZ_EMAIL ?? '',
       eskizPassword: env.ESKIZ_PASSWORD ?? '',
@@ -152,7 +178,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       token: telegramToken,
       username: (env.TELEGRAM_BOT_USERNAME ?? '').replace(/^@/, ''),
       mode: telegramToken ? telegramMode : 'off',
-      webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? '',
+      webhookSecret: telegramSecret(env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? ''),
     },
     review: reviewSignIn(env, adminPhones),
     support: {

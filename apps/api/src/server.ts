@@ -2,6 +2,7 @@ import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createDatabase } from './db';
 import { runMigrations } from './db/migrate';
+import { retryUntilDone } from './lib/retry';
 import { startHousekeeping } from './services/housekeeping';
 import { createTelegramBot } from './services/telegram';
 
@@ -27,13 +28,19 @@ async function main() {
   if (!ctx.ai.status().enabled) app.log.warn('AI is off: set ANTHROPIC_API_KEY to enable the AI features.');
   if (config.sms.devMode) app.log.warn('SMS dev mode: OTP codes are returned by the API. Turn off in production (SMS_DEV_MODE=false).');
 
-  if (telegram) {
-    telegram.start().catch((err: unknown) => app.log.error({ err }, 'Telegram bot failed to start'));
-  }
+  // On a new host the domain may not point here yet, so Telegram cannot accept the webhook: keep trying (after
+  // 1, 2, 4, 8 and then every 10 minutes) and the bot starts by itself once the domain works.
+  const stopBotRetries = telegram
+    ? retryUntilDone(
+        () => telegram.start(),
+        (err, retryInMs) => app.log.error({ err }, `Telegram bot failed to start; trying again in ${retryInMs / 60_000} min`),
+      )
+    : () => undefined;
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal}: shutting down`);
     stopHousekeeping();
+    stopBotRetries();
     await telegram?.stop().catch(() => undefined);
     await app.close();
     await ctx.notify.idle();

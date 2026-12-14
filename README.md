@@ -69,9 +69,52 @@ npm run typecheck      # TypeScript tekshiruvi (hamma qism)
 npm run lint           # ESLint: React hook qoidalari va kod xatolari (hamma qism)
 ```
 
-## Serverga joylash
+## Render'da ishga tushirish (hozirgi yo'l)
 
-Kerak: O'zbekistondagi data-markazda Ubuntu 24.04 server (2 vCPU, 4 GB RAM, 40 GB disk; shaxsiy
+Hozircha xizmat [Render](https://render.com)'da ishlaydi: [render.yaml](render.yaml) (Blueprint) API'ni, saytni va
+PostgreSQL bazasini Frankfurtda yaratadi. Pullik tarif: xizmatlar uxlamaydi, baza 30 kundan keyin o'chmaydi. Ikki
+starter xizmat (~$7 dan) va basic-256mb baza (~$6, 5 GB xotira yana $1,5): oyiga taxminan $22. Hobby ish maydoniga
+(workspace) oyiga 5 GB chiquvchi trafik va 500 daqiqa yig'ish (build) kiradi; ortig'i alohida to'lanadi (trafik
+$0,15/GB, yig'ish $5/1000 daqiqa), ikkita domen (`avgo.uz` va `www.avgo.uz`) tekin.
+
+1. [dashboard.render.com/blueprint/new](https://dashboard.render.com/blueprint/new?repo=https%3A%2F%2Fgithub.com%2FShamsQamar2016%2FAVGO)
+   (yoki New → Blueprint) → `ShamsQamar2016/AVGO` repozitoriysi, `main` tarmog'i.
+2. Render bir marta so'raydigan qiymatlar: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `ADMIN_PHONES`,
+   `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `ANTHROPIC_API_KEY`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`. Tayyor bo'lmaganini bo'sh
+   qoldiring: keyin xizmatning **Environment** sahifasida qo'shiladi. `JWT_SECRET` va `TELEGRAM_WEBHOOK_SECRET` ni
+   Render o'zi yaratadi.
+3. **Apply**: baza va ikki xizmat yaratiladi, Docker obrazlari yig'iladi (birinchi marta 10–15 daqiqa).
+4. Domen: `avgo-web` → Settings → **Custom Domains** → `avgo.uz` (`www.avgo.uz` ni Render o'zi qo'shadi). Domen
+   DNS'ida: `avgo.uz` uchun `A` yozuvi Render ko'rsatgan IP'ga (`216.24.57.1`), `www` uchun `CNAME` Render
+   ko'rsatgan nomga (`avgo-web.onrender.com` yoki shunga o'xshash); `AAAA` yozuvlari bo'lsa o'chiriladi. Keyin
+   Render'da **Verify**: HTTPS sertifikatini Render o'zi oladi.
+
+Qanday ishlaydi:
+
+- Sayt `/api`, `/uploads`, `/telegram` va `/health` so'rovlarini Render'ning ichki tarmog'i orqali API'ga o'tkazadi
+  ([next.config.ts](apps/web/next.config.ts)): sayt, mobil ilova va Telegram bot bitta `https://avgo.uz` manzilidan
+  foydalanadi.
+- Render'ning diski har yangilanishda tozalanadi, shuning uchun rasmlar bazada saqlanadi (`UPLOAD_STORAGE=db`).
+  Bazaning nusxasi rasmlarni ham o'z ichiga oladi.
+- So'rovlar cheklovi tashrif buyuruvchini Render qo'yadigan `True-Client-IP` sarlavhasidan taniydi
+  (`CLIENT_IP_HEADER`); saytning o'z serveridan kelgan so'rovlar cheklanmaydi.
+- Yangilash o'zi bo'ladi: `main` ga push → GitHub CI o'tgach (`autoDeployTrigger: checksPass`) Render yangi
+  versiyani yig'adi; u `/health` dan o'tmaguncha eskisi ishlab turadi. Faqat hujjatlar o'zgarsa, hech narsa
+  yig'ilmaydi. Baza migratsiyalari API ishga tushganda qo'llanadi.
+- Sozlamani o'zgartirish: xizmat → **Environment** → qiymat → **Save and deploy**. Loglar: xizmat → **Logs**.
+- Zaxira: pullik bazani Render oxirgi 3 kunning istalgan daqiqasiga tiklay oladi (point-in-time recovery, Hobby ish
+  maydonida), avgo-db sahifasida qo'lda olingan nusxalar (Export) 7 kun turadi. Ikkalasi ham maxfiylik siyosatidagi
+  30 kunlik va'dadan oshmaydi.
+- Kuzatuv: ishdan chiqqan xizmatni Render qayta ishga tushiradi va muvaffaqiyatsiz yangilanish haqida pochtaga
+  yozadi.
+
+**Qonun:** bu yo'lda shaxsiy ma'lumotlar Germaniyada turadi, «Shaxsga doir ma'lumotlar to'g'risida»gi Qonunning
+27¹-moddasi esa fuqarolar ma'lumotlarini O'zbekistondagi serverlarda saqlashni talab qiladi. Maxfiylik siyosatida
+saqlash joyi ochiq yozilgan. Mijozlar ko'paygach xizmat O'zbekistondagi serverga ko'chiriladi (quyidagi bo'lim).
+
+## O'z serverga joylash (O'zbekiston, keyinroq)
+
+Kerak: O'zbekistondagi data-markazda Ubuntu 24.04 server (2 vCPU, 2–4 GB RAM, 40 GB disk; shaxsiy
 ma'lumotlar qonuni talabi) va domen (A yozuvi server IP'siga).
 
 ```bash
@@ -115,6 +158,18 @@ pochtaga yozadi. Tungi zaxira ham o'z natijasini yuboradi. Sozlash: Healthchecks
 `.env` dagi `MONITOR_PING_URL` va `BACKUP_PING_URL` ga. Healthchecks'ga shaxsiy ma'lumot yuborilmaydi.
 Muammolar jurnali: `/var/log/avgo-monitor.log`.
 
+### Render'dan ko'chish
+
+1. Server yuqoridagidek tayyorlanadi. `.env` ga Render'dagi qiymatlar ko'chiriladi, `JWT_SECRET` ham (aks holda
+   hamma qayta kiradi), va `UPLOAD_STORAGE=db`: rasmlar baza bilan birga keladi.
+2. Ko'chish kuni: Render'da `avgo-api` vaqtincha to'xtatiladi (Suspend), bazaning nusxasi olinadi
+   (`pg_dump -Fc`, avgo-db sahifasidagi External Database URL bilan; buning uchun `render.yaml` dagi `ipAllowList`
+   ga serverning IP'si qo'shiladi) va serverdagi bazaga tiklanadi (`pg_restore`).
+3. DNS: `avgo.uz` va `www.avgo.uz` ning `A` yozuvlari serverning IP'siga. Maxfiylik siyosatida saqlash joyi
+   O'zbekistonga qaytariladi (`apps/web/src/content/privacy.ts`, `PRIVACY_UPDATED`).
+4. Hammasi ishlagach Render'dagi xizmatlar va baza o'chiriladi (bazani o'chirishdan oldin oxirgi nusxani saqlab
+   qo'ying: Render o'chirilgan bazaning nusxalarini saqlamaydi).
+
 ### Disk to'lsa
 
 - `docker builder prune -af && docker image prune -af`: eski yig'ish keshi va ishlatilmayotgan obrazlar
@@ -122,17 +177,19 @@ Muammolar jurnali: `/var/log/avgo-monitor.log`.
 - Zaxiralarni kamroq kun saqlash: `.env` da `BACKUP_KEEP_DAYS=7`, ortiqchasi keyingi tungi zaxirada o'chadi.
 - Bo'lmasa provayderda diskni kattalashtiring.
 
-### Sozlamalar (`.env`)
+### Sozlamalar (`.env` yoki Render'dagi Environment)
 
 | O'zgaruvchi | Nima uchun |
 |---|---|
+| `UPLOAD_STORAGE` | Rasmlar qayerda: `disk` (standart, `UPLOAD_DIR` papkasi) yoki `db` (bazada: Render va undan ko'chgan server) |
+| `CLIENT_IP_HEADER` | Tashrif buyuruvchi manzilini beradigan sarlavha (Render: `true-client-ip`); bo'sh bo'lsa `X-Forwarded-For` (Caddy) |
 | `DOMAIN` | Sayt domeni, masalan `avgo.uz` |
 | `POSTGRES_PASSWORD` | Baza paroli (uzun, tasodifiy: `openssl rand -hex 24`) |
 | `JWT_SECRET` | Kirish sessiyalari kaliti, kamida 32 belgi (`openssl rand -hex 32`) |
 | `ADMIN_PHONES` | Admin panelga kira oladigan telefonlar, vergul bilan |
 | `CORS_ORIGINS` | API'ga brauzerdan murojaat qila oladigan manzillar (standart: `https://DOMEN`) |
 | `SUPPORT_EMAIL`, `SUPPORT_PHONE` | Aloqa: maxfiylik siyosati va hisobni o'chirish sahifasida ko'rinadi (do'konlar talab qiladi) |
-| `SMS_PROVIDER` | `eskiz` — haqiqiy SMS; `console` — kodlar faqat API logiga (Eskiz tayyor bo'lguncha) |
+| `SMS_PROVIDER` | `eskiz` — haqiqiy SMS; `console` — kodlar faqat API logiga (Eskiz tayyor bo'lguncha). Bo'sh bo'lsa: `ESKIZ_EMAIL` va `ESKIZ_PASSWORD` bor bo'lsa `eskiz`, aks holda `console` |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM` | Eskiz.uz hisobi va jo'natuvchi raqami |
 | `SMS_TEMPLATE` | SMS matni; Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi shart |
 | `SMS_DEV_MODE` | `true` bo'lsa kod API javobida ko'rinadi — **ochiq serverda doim `false`** |
@@ -159,9 +216,12 @@ Muammolar jurnali: `/var/log/avgo-monitor.log`.
 
 ## Telegram bot va Mini App
 
-1. @BotFather → `/newbot` → token va username'ni `.env` ga yozing, `TELEGRAM_MODE=webhook` va
-   `TELEGRAM_WEBHOOK_SECRET` qo'ying, `docker compose up -d`.
-2. API ishga tushganda webhook'ni va bot menyusidagi «AVGO» (Mini App) tugmasini o'zi o'rnatadi.
+1. @BotFather → `/newbot` → token va username: Render'da `avgo-api` → Environment (`TELEGRAM_BOT_TOKEN`,
+   `TELEGRAM_BOT_USERNAME`) → Save and deploy; o'z serverda `.env` ga, `TELEGRAM_MODE=webhook` va
+   `TELEGRAM_WEBHOOK_SECRET` bilan, keyin `docker compose up -d`.
+2. API ishga tushganda webhook'ni va bot menyusidagi «AVGO» (Mini App) tugmasini o'zi o'rnatadi. Domen hali bu
+   serverga ulanmagan bo'lsa (yangi hosting), Telegram webhook'ni qabul qilmaydi: API 1, 2, 4, 8 va keyin har
+   10 daqiqada qayta urinadi, domen ishlashi bilan bot o'zi ulanadi.
 3. Bot orqali: kirish (sayt va ilovada «Telegram orqali kirish»), buyurtma, navbat va takliflar haqida
    xabarlar, Mini App. Telegram'da sayt avtomatik Mini App ko'rinishida ochiladi va foydalanuvchini taniydi.
 
@@ -176,7 +236,8 @@ Cheklovlar (SMS puli va begona raqamlarni kod bilan bosib tashlashdan himoya):
 - bitta raqamga: 60 soniyada 1 ta, soatiga 5 ta, sutkasiga 10 ta kod;
 - bitta IP manzildan: 10 daqiqada 10 ta so'rov;
 - hamma raqamlarga birga: sutkasiga `SMS_DAILY_LIMIT` ta (standart 300). Bu chegaraga yetilsa, adminlarga
-  Telegram'da xabar keladi; hujum bo'lmasa, limitni oshiring va `docker compose up -d` qiling.
+  Telegram'da xabar keladi; hujum bo'lmasa, limitni oshiring (Render'da Environment → Save and deploy, o'z serverda
+  `.env` va `docker compose up -d`).
 
 Bir vaqtda kelgan so'rovlar navbat bilan tekshiriladi. Kod so'rovlari (raqam va vaqt) 2 kundan keyin
 bazadan o'chiriladi.
@@ -185,7 +246,8 @@ Do'kon tekshiruvchilari O'zbekiston raqamiga SMS ololmaydi, shuning uchun `REVIE
 doimiy `REVIEW_CODE` kodi bilan kiradi. Bitta raqam uchun cheklovlar unga ham amal qiladi (sutkasiga 10 ta kod,
 har biriga 5 urinish), shuning uchun kodni topib bo'lmaydi; bu kodlar `SMS_DAILY_LIMIT` ga kirmaydi va
 undan to'xtamaydi. Server noto'g'ri sozlamani (bittasi bo'sh, oson kod, admin raqami) qabul qilmaydi va ishga
-tushmaydi: sababi `docker compose logs api` da.
+tushmaydi: sababi loglarda (Render: `avgo-api` → Logs, eski versiya ishlashda davom etadi; o'z serverda
+`docker compose logs api`).
 
 ## Sun'iy intellekt (Claude)
 
@@ -218,12 +280,12 @@ eas submit -p android                            # do'konga yuborish
 
 ### Ilovani saytda taklif qilish
 
-`.env` dagi `ANDROID_APP_URL` to'ldirilsa, sayt Android telefondan kirganlarga ilovani taklif qiladi: sahifa
+`ANDROID_APP_URL` to'ldirilsa (Render'da `avgo-api` → Environment), sayt Android telefondan kirganlarga ilovani taklif qiladi: sahifa
 tepasida banner (yopilsa 2 hafta chiqmaydi, Telegram Mini App ichida chiqmaydi) va `/download` sahifasi.
 
 - Google Play'ga chiqquncha — APK: `eas build -p android --profile preview` → GitHub → Actions → **Publish APK**
   (Expo havolasi va versiya) → `ANDROID_APP_URL=https://github.com/ShamsQamar2016/AVGO/releases/latest/download/avgo.apk`
-  → `docker compose up -d`. `/download` sahifasi o'rnatish qadamlarini ko'rsatadi.
+  (Render: Save and deploy; o'z serverda: `docker compose up -d`). `/download` sahifasi o'rnatish qadamlarini ko'rsatadi.
 - Google Play'da chiqqach: `ANDROID_APP_URL=https://play.google.com/store/apps/details?id=uz.avgo.app`.
 - APK saytda tarqatilgan bo'lsa, Google Play'ga birinchi yuklashda ilova imzolash kaliti (Play App Signing)
   EAS kaliti bilan bir xil qilinadi. Aks holda saytdan o'rnatganlar ilovani Play'dan yangilay olmaydi.

@@ -1,7 +1,7 @@
 import { latinToCyrillic, type Lang } from '@avgo/shared';
 
 /** Local date of the current text; shown on the page. Change it with every edit of the policy. */
-export const PRIVACY_UPDATED = '2026-12-08';
+export const PRIVACY_UPDATED = '2026-12-14';
 
 export interface PolicySection {
   title: string;
@@ -58,6 +58,7 @@ const TEXT: Text = {
       items: [
         "Biznesga: navbat yoki buyurtma qilganingizda o'sha servis yoki sotuvchi ismingiz, telefon raqamingiz, izohingiz, avtomobilingiz va (yetkazib berishda) manzilingizni ko'radi.",
         "Hammaga: ehtiyot qism so'rovingiz (rasmlari va izohi bilan) va ismingiz. Telefon raqamingiz yashirin bo'ladi va faqat taklifini qabul qilgan sotuvchiga to'liq ko'rinadi. Sharhlaringiz ismingiz bilan biznes sahifasida ko'rinadi.",
+        "Render (AQSh) — Xizmatning serverlari va ma'lumotlar bazasi Render kompaniyasining Germaniyadagi (Frankfurt) ma'lumotlar markazida joylashgan. Render ma'lumotlarni faqat ularni saqlash va Xizmatni ishlatish uchun qayta ishlaydi.",
         "Eskiz (O'zbekiston) — tasdiqlash kodini SMS orqali yuborish uchun telefon raqamingiz.",
         "Telegram — Telegram'dan foydalansangiz: kirishni tasdiqlash va bildirishnomalar.",
         "Anthropic (AQSh) — AI yordamchi uchun: siz yozgan matn va yuborgan rasmlar javob tayyorlash uchun Anthropic kompaniyasining Claude xizmatiga uzatiladi. Servis egasi AI yordamchidan foydalansa, unga o'z navbatlari (vaqt, xizmat, avtomobil va mijoz izohi) ham uzatiladi. Profildagi ismlar, telefon raqamlari va aniq joylashuv yuborilmaydi. Anthropic bu ma'lumotlarni o'z modellarini o'qitishda ishlatmaydi. AI suhbatida shaxsiy ma'lumotlaringizni yozmasligingizni so'raymiz.",
@@ -68,7 +69,7 @@ const TEXT: Text = {
     {
       title: 'Saqlash joyi va muddati',
       items: [
-        "Ma'lumotlar O'zbekiston hududidagi serverlarda saqlanadi.",
+        "Ma'lumotlar Render kompaniyasining Germaniyadagi (Frankfurt) serverlarida saqlanadi. Xizmat O'zbekistondagi serverga ko'chirilsa, bu bo'lim yangilanadi.",
         "Ma'lumotlar hisobingiz bor ekan saqlanadi. Hisobni o'chirsangiz, ular darhol o'chiriladi, zaxira nusxalardan esa 30 kun ichida o'chib ketadi.",
         "Tasdiqlash kodlari bir necha daqiqada eskiradi va ochiq holda saqlanmaydi. Kod so'ralgan raqam va vaqt SMS cheklovlari uchun 2 kun saqlanadi, so'ng o'chiriladi.",
         "Texnik jurnallar cheklangan hajmda saqlanadi va avtomatik o'chirib boriladi.",
@@ -146,6 +147,7 @@ const TEXT: Text = {
       items: [
         'Бизнесу: когда вы записываетесь или делаете заказ, этот сервис или продавец видит ваше имя, номер телефона, комментарий, автомобиль и (при доставке) адрес.',
         'Всем: ваш запрос на запчасть (с фотографиями и описанием) и имя. Номер телефона скрыт и полностью виден только продавцу, чьё предложение вы приняли. Ваши отзывы видны на странице бизнеса вместе с именем.',
+        'Render (США) — серверы и база данных Сервиса размещены в дата-центре компании Render в Германии (Франкфурт). Render обрабатывает данные только для их хранения и работы Сервиса.',
         'Eskiz (Узбекистан) — номер телефона, чтобы отправить код подтверждения по SMS.',
         'Telegram — если вы пользуетесь Telegram: подтверждение входа и уведомления.',
         'Anthropic (США) — для AI помощника: ваш текст и фотографии передаются сервису Claude компании Anthropic, чтобы подготовить ответ. Когда AI помощником пользуется владелец сервиса, ему также передаются его записи (время, услуга, автомобиль и комментарий клиента). Имена и номера телефонов из профилей и точное местоположение не передаются. Anthropic не использует эти данные для обучения своих моделей. Просим не писать в диалоге с AI свои персональные данные.',
@@ -156,7 +158,7 @@ const TEXT: Text = {
     {
       title: 'Где и сколько хранятся данные',
       items: [
-        'Данные хранятся на серверах на территории Узбекистана.',
+        'Данные хранятся на серверах компании Render в Германии (Франкфурт). Если Сервис переедет на сервер в Узбекистане, этот раздел будет обновлён.',
         'Данные хранятся, пока существует ваш аккаунт. Если вы удалите аккаунт, они удаляются сразу, а из резервных копий — в течение 30 дней.',
         'Коды подтверждения устаревают за несколько минут и не хранятся в открытом виде. Номер и время запроса кода хранятся 2 дня для ограничения числа SMS, затем удаляются.',
         'Технические журналы хранятся в ограниченном объёме и удаляются автоматически.',

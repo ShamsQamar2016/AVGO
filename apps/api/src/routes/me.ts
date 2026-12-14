@@ -37,7 +37,8 @@ export function meRoutes(app: FastifyInstance, ctx: AppContext) {
     const user = requireUser(request);
     const { notifications, files } = await deleteAccount(db, user);
     notify.queue(notifications);
-    await storage.remove(files);
+    // The account is gone either way; housekeeping removes photos left behind in the database.
+    await storage.remove(files).catch((err: unknown) => request.log.error({ err }, 'Removing the photos of a deleted account failed'));
     request.log.info({ userId: user.id, files: files.length }, 'Account deleted');
     return reply.code(204).send();
   });

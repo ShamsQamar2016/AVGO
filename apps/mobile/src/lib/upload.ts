@@ -50,19 +50,28 @@ export async function pickPhotos(source: PhotoSource, max: number): Promise<Pick
   return Promise.all(result.assets.slice(0, max).map(shrink));
 }
 
-/** Sends local photos to the API in one request. */
-export async function uploadPhotos(photos: PickedPhoto[]): Promise<MediaDto[]> {
-  if (!photos.length) return [];
-  const form = new FormData();
+/**
+ * Sends local photos to the API one per request: each stays within what the website's server passes on to the
+ * API, and a photo that fails does not lose the ones before it. Returns the stored images and the error that
+ * stopped it.
+ */
+export async function uploadPhotos(photos: PickedPhoto[]): Promise<{ uploaded: MediaDto[]; error: unknown }> {
+  const uploaded: MediaDto[] = [];
   for (const [i, photo] of photos.entries()) {
-    const ext = photo.mimeType === 'image/png' ? 'png' : photo.mimeType === 'image/webp' ? 'webp' : 'jpg';
-    const name = `photo-${i + 1}.${ext}`;
-    if (Platform.OS === 'web') {
-      form.append('file', await (await fetch(photo.uri)).blob(), name);
-    } else {
-      // React Native's FormData reads the file from the URI itself.
-      form.append('file', { uri: photo.uri, name, type: photo.mimeType } as unknown as Blob);
+    try {
+      const ext = photo.mimeType === 'image/png' ? 'png' : photo.mimeType === 'image/webp' ? 'webp' : 'jpg';
+      const name = `photo-${i + 1}.${ext}`;
+      const form = new FormData();
+      if (Platform.OS === 'web') {
+        form.append('file', await (await fetch(photo.uri)).blob(), name);
+      } else {
+        // React Native's FormData reads the file from the URI itself.
+        form.append('file', { uri: photo.uri, name, type: photo.mimeType } as unknown as Blob);
+      }
+      uploaded.push(...(await api.uploads.images(form)));
+    } catch (error) {
+      return { uploaded, error };
     }
   }
-  return api.uploads.images(form);
+  return { uploaded, error: null };
 }

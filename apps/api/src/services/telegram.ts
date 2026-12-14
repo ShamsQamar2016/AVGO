@@ -190,7 +190,12 @@ export function createTelegramBot(ctx: AppContext): TelegramBot {
     mount(app) {
       if (config.telegram.mode !== 'webhook') return;
       if (!config.telegram.webhookSecret) throw new Error('TELEGRAM_MODE=webhook needs TELEGRAM_WEBHOOK_SECRET');
-      app.post('/telegram/webhook', webhookCallback(bot, 'fastify', { secretToken: config.telegram.webhookSecret }));
+      // Telegram's few servers deliver every user's updates: no per-address limit (the secret token guards it).
+      app.post(
+        '/telegram/webhook',
+        { config: { rateLimit: false } },
+        webhookCallback(bot, 'fastify', { secretToken: config.telegram.webhookSecret }),
+      );
     },
     async start() {
       if (config.telegram.mode === 'off') return;

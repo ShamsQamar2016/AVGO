@@ -35,15 +35,24 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-/** Uploads files and returns the stored images. */
-export async function uploadPhotos(files: File[]): Promise<MediaDto[]> {
-  const form = new FormData();
+/**
+ * Uploads the files one per request: each stays within what the website's server passes on to the API, and a
+ * photo that fails does not lose the ones before it. Returns the stored images and the error that stopped it.
+ */
+export async function uploadPhotos(files: File[]): Promise<{ uploaded: MediaDto[]; error: unknown }> {
+  const uploaded: MediaDto[] = [];
   for (const file of files) {
-    const blob = await shrink(file);
-    if (blob.size > MAX_BYTES) throw Object.assign(new Error('too large'), { code: 'UPLOAD_INVALID' });
-    form.append('file', blob, file.name.replace(/\.\w+$/, '') + (blob === file ? '' : '.jpg'));
+    try {
+      const blob = await shrink(file);
+      if (blob.size > MAX_BYTES) throw Object.assign(new Error('too large'), { code: 'UPLOAD_INVALID' });
+      const form = new FormData();
+      form.append('file', blob, file.name.replace(/\.\w+$/, '') + (blob === file ? '' : '.jpg'));
+      uploaded.push(...(await api.uploads.images(form)));
+    } catch (error) {
+      return { uploaded, error };
+    }
   }
-  return api.uploads.images(form);
+  return { uploaded, error: null };
 }
 
 /**
@@ -77,10 +86,9 @@ export function PhotoPicker({
     if (!files.length) return;
     setUploading(files.length);
     try {
-      const uploaded = await uploadPhotos(files);
-      onChange([...value, ...uploaded].slice(0, max));
-    } catch (error) {
-      onError?.(error);
+      const { uploaded, error } = await uploadPhotos(files);
+      if (uploaded.length) onChange([...value, ...uploaded].slice(0, max));
+      if (error) onError?.(error);
     } finally {
       setUploading(0);
       if (cameraRef.current) cameraRef.current.value = '';

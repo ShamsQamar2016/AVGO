@@ -4,6 +4,7 @@ import { addDays, tashkentDate, tashkentToUtc } from '@avgo/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { media, users } from '../src/db/schema';
+import type { DiskStorage } from '../src/services/storage';
 import { businessPayload, client, createUser, createTestApp, uploadPhotos, type TestApp, type TestUser } from './helpers';
 
 let t: TestApp;
@@ -25,7 +26,7 @@ async function notificationsOf(user: TestUser): Promise<Array<{ type: string; bo
 
 async function filesOf(userId: string): Promise<string[]> {
   const rows = await t.database.db.select().from(media).where(eq(media.ownerId, userId));
-  return rows.flatMap((m) => [m.path, m.thumbPath]).map((rel) => path.join(t.ctx.storage.root, rel));
+  return rows.flatMap((m) => [m.path, m.thumbPath]).map((rel) => path.join((t.ctx.storage as DiskStorage).root, rel));
 }
 
 describe('deleting an account', () => {

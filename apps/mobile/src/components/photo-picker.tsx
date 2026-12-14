@@ -40,8 +40,9 @@ export function PhotoPicker({
       if (!picked.length) return;
       setUploading(picked.length);
       onBusyChange?.(true);
-      const uploaded = await uploadPhotos(picked);
-      onChange([...valueRef.current, ...uploaded].slice(0, max));
+      const { uploaded, error: failed } = await uploadPhotos(picked);
+      if (uploaded.length) onChange([...valueRef.current, ...uploaded].slice(0, max));
+      if (failed) throw failed;
     } catch (err) {
       if (err instanceof PermissionDeniedError) setError({ text: t('photo.cameraDenied'), settings: true });
       else setError({ text: errorText(err), settings: false });

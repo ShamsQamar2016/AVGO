@@ -1,10 +1,11 @@
 import { createApiClient, createT, detectLang, isLang, type Lang } from '@avgo/shared';
 import { cookies, headers } from 'next/headers';
+import { apiOrigin } from './api-origin';
 import { LANG_COOKIE } from './constants';
 
-/** The API as seen from the Next server (inside Docker: the api service). */
+/** The API as seen from the Next server (inside Docker: the api service; on Render: its private address). */
 export function apiInternalUrl(): string {
-  return (process.env.API_INTERNAL_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+  return apiOrigin();
 }
 
 /** The site's public origin, e.g. https://avgo.uz (PUBLIC_URL at runtime). */

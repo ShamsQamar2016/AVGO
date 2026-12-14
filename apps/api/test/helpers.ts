@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyServerOptions } from 'fastify';
 import sharp from 'sharp';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
@@ -18,12 +18,21 @@ export interface TestApp {
 }
 
 /** A fresh app on an emptied test database. AI is off unless a fake model is given. */
-export async function createTestApp(options: { aiModel?: AiModel | null; env?: Record<string, string> } = {}): Promise<TestApp> {
+export async function createTestApp(
+  options: {
+    aiModel?: AiModel | null;
+    env?: Record<string, string>;
+    logger?: FastifyServerOptions['logger'];
+    /** Runs before the app is ready, e.g. to add hooks a test watches. */
+    setup?: (app: FastifyInstance) => void;
+  } = {},
+): Promise<TestApp> {
   const config = loadConfig({ ...process.env, ...options.env });
   const database = createDatabase(config.databaseUrl, 4);
   await wipeAllData(database.db);
   const sms = new ConsoleSms();
-  const { app, ctx } = await buildApp({ config, db: database.db, sms, aiModel: options.aiModel ?? null });
+  const { app, ctx } = await buildApp({ config, db: database.db, sms, aiModel: options.aiModel ?? null, logger: options.logger });
+  options.setup?.(app);
   await app.ready();
   return {
     app,

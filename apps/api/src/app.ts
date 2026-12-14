@@ -1,4 +1,5 @@
 import { mkdirSync } from 'node:fs';
+import { BlockList, isIP } from 'node:net';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
@@ -6,7 +7,7 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import type { MetaDto } from '@avgo/shared';
 import { sql } from 'drizzle-orm';
-import Fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { LogController, type FastifyInstance, type FastifyRequest, type FastifyServerOptions } from 'fastify';
 import type { Config } from './config';
 import type { AppContext } from './context';
 import type { Db } from './db';
@@ -27,10 +28,48 @@ import { createAiService, type AiModel } from './services/ai';
 import { createCatalog } from './services/catalog';
 import { Notifier } from './services/notify';
 import { createSms, type SmsSender } from './services/sms';
-import { Storage } from './services/storage';
+import { createStorage, DbStorage } from './services/storage';
 import { createViews } from './services/views';
 
 export const API_VERSION = '0.1.0';
+
+/** Addresses inside the server or its private network: the website's server reaching the API. */
+const PRIVATE_NETWORKS = new BlockList();
+for (const [net, prefix] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['127.0.0.0', 8]] as const) {
+  PRIVATE_NETWORKS.addSubnet(net, prefix, 'ipv4');
+}
+PRIVATE_NETWORKS.addSubnet('fc00::', 7, 'ipv6');
+PRIVATE_NETWORKS.addAddress('::1', 'ipv6');
+
+function isPrivateAddress(address: string | undefined): boolean {
+  if (!address) return false;
+  const v4 = address.startsWith('::ffff:') ? address.slice(7) : address;
+  if (isIP(v4) === 4) return PRIVATE_NETWORKS.check(v4, 'ipv4');
+  return isIP(address) === 6 && PRIVATE_NETWORKS.check(address, 'ipv6');
+}
+
+/**
+ * The visitor's address for the request limits: the header the host's edge sets (CLIENT_IP_HEADER), else
+ * the one X-Forwarded-For gives (request.ip).
+ */
+export function clientAddress(request: FastifyRequest, header: string): string {
+  if (header) {
+    const raw = request.headers[header];
+    const first = (Array.isArray(raw) ? raw[0] : raw)?.split(',')[0]?.trim();
+    if (first && isIP(first)) return first;
+  }
+  return request.ip;
+}
+
+/**
+ * The website's server rendering a page: it calls the API from inside the private network, and nothing in
+ * between adds X-Forwarded-For. A visitor's request always passes the edge proxy (Caddy, Render), which adds
+ * it, so a visitor cannot pass for the website. Its calls carry every visitor's page views, so they are not
+ * limited per address.
+ */
+export function isWebsiteServer(request: FastifyRequest): boolean {
+  return request.headers['x-forwarded-for'] === undefined && isPrivateAddress(request.socket.remoteAddress);
+}
 
 export interface BuildOptions {
   config: Config;
@@ -47,17 +86,19 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     logger: options.logger ?? false,
     trustProxy: true,
     bodyLimit: 1024 * 1024,
+    // A request must arrive whole within two minutes (a photo is 1-3 MB). A proxy that cuts an oversized body
+    // (the website's server passes on at most 12 MB) leaves the rest of it waiting forever otherwise.
+    requestTimeout: 120_000,
     // Health checks and image downloads would flood the request log.
     logController: new LogController({
       disableRequestLogging: (request) => request.url === '/health' || request.url.startsWith('/uploads/'),
     }),
   });
 
-  mkdirSync(config.uploadDir, { recursive: true });
   const map = createMappers(config.uploadsBaseUrl);
   const views = createViews(db, map);
   const catalog = createCatalog(db, views);
-  const storage = new Storage(config.uploadDir);
+  const storage = createStorage(config.uploadStorage, config.uploadDir, db);
   const ctx: AppContext = {
     config,
     db,
@@ -80,19 +121,35 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   // @fastify/cors allows only GET/HEAD/POST by default; the API also updates with PATCH and deletes.
   await app.register(cors, { origin: config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'], maxAge: 86400 });
   if (config.env !== 'test') {
-    await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
+    await app.register(rateLimit, {
+      max: 300,
+      timeWindow: '1 minute',
+      keyGenerator: (request) => clientAddress(request, config.clientIpHeader),
+      allowList: (request) => isWebsiteServer(request),
+    });
   }
   await app.register(multipart, {
     limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_FILES_PER_UPLOAD, fields: 10 },
   });
-  await app.register(fastifyStatic, {
-    root: storage.root,
-    prefix: '/uploads/',
-    decorateReply: false,
-    // File names are random UUIDs and never change.
-    maxAge: '365d',
-    immutable: true,
-  });
+  if (storage instanceof DbStorage) {
+    app.get<{ Params: { '*': string } }>('/uploads/*', async (request, reply) => {
+      const file = await storage.find(request.params['*']);
+      // Sent here: the API's error handler is set up after this route.
+      if (!file) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'File not found' } });
+      // File names are random UUIDs and never change.
+      return reply.header('content-type', 'image/webp').header('cache-control', 'public, max-age=31536000, immutable').send(file);
+    });
+  } else {
+    mkdirSync(storage.root, { recursive: true });
+    await app.register(fastifyStatic, {
+      root: storage.root,
+      prefix: '/uploads/',
+      decorateReply: false,
+      // File names are random UUIDs and never change.
+      maxAge: '365d',
+      immutable: true,
+    });
+  }
 
   registerErrorHandler(app);
   registerAuthHook(app, db, ctx.tokens);

@@ -16,6 +16,9 @@ export function uploadRoutes(app: FastifyInstance, ctx: AppContext) {
   app.post('/uploads', { config: { rateLimit: { max: 60, timeWindow: '10 minutes' } } }, async (request, reply) => {
     const user = requireUser(request);
     if (!request.isMultipart()) throw new AppError(400, 'UPLOAD_INVALID', 'multipart/form-data expected');
+    // A visitor who is already gone sends no more of the body, and the multipart reader would wait for it
+    // forever. Checked right before reading starts: once it has, a closed connection ends it with an error.
+    if (request.raw.destroyed) throw new AppError(400, 'ABORTED', 'Request aborted');
     const out: MediaDto[] = [];
     const written: string[] = [];
     try {

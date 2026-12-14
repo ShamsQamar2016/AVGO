@@ -2,7 +2,8 @@ import { createApiClient } from '@avgo/shared';
 import type { MetadataRoute } from 'next';
 import { apiInternalUrl, publicUrl } from '@/lib/server';
 
-export const revalidate = 3600;
+// Built per request: PUBLIC_URL and the API are there when the server runs, not when the site is built.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicUrl();

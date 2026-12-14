@@ -12,7 +12,8 @@ RUN npm ci -w @avgo/web
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/web apps/web
-# The /api and /uploads rewrites are fixed at build time; inside Docker the API is "api:4000".
+# The /api and /uploads rewrites are fixed at build time; inside Docker Compose the API is "api:4000". Render passes
+# the service's settings as build args, so there its API_INTERNAL_URL (the API's private address) is used.
 ARG API_INTERNAL_URL=http://api:4000
 ENV API_INTERNAL_URL=$API_INTERNAL_URL NEXT_TELEMETRY_DISABLED=1
 RUN npm run build -w @avgo/web
@@ -26,4 +27,6 @@ COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/
 COPY --from=build --chown=node:node /app/apps/web/public ./apps/web/public
 USER node
 EXPOSE 3000
-CMD ["node", "apps/web/server.js"]
+# HOSTNAME is set again here: hosts that run containers on Kubernetes (Render) put the machine's name in it, and
+# the server would then listen on that name alone.
+CMD ["sh", "-c", "HOSTNAME=0.0.0.0 exec node apps/web/server.js"]

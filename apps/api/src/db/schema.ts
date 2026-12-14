@@ -2,6 +2,7 @@ import type { WorkingHours } from '@avgo/shared';
 import {
   bigint,
   boolean,
+  customType,
   doublePrecision,
   index,
   integer,
@@ -94,6 +95,18 @@ export const media = pgTable(
   },
   (t) => [index('media_owner_idx').on(t.ownerId)],
 );
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/**
+ * The image files themselves when UPLOAD_STORAGE=db: for hosts without a lasting disk (Render). The path is
+ * the same one the disk storage would use, so a move between the two is a plain copy.
+ */
+export const mediaFiles = pgTable('media_files', {
+  path: text('path').primaryKey(),
+  data: bytea('data').notNull(),
+  createdAt: createdAt(),
+});
 
 export const vehicles = pgTable(
   'vehicles',
